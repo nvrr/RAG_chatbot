@@ -12,3 +12,4 @@ CO_API_KEY=
 
 LLM_PROVIDER=groq
 LLM_MODEL=openai/gpt-oss-20b
+LLM_VISION_MODEL=qwen/qwen3.8-27b

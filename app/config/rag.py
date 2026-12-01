@@ -18,6 +18,11 @@ LLM_MODEL = os.getenv(
     "openai/gpt-oss-20b"
 )
 
+LLM_VISION_MODEL = os.getenv(
+    "LLM_VISION_MODEL",
+    "qwen/qwen3.8-27b"
+)
+
 # OLLAMA_BASE_URL = os.getenv(
 #     "OLLAMA_BASE_URL",
 #     "http://localhost:11434"
