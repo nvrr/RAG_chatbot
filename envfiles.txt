@@ -1,0 +1,14 @@
+
+#supabase postegresql db url
+DATABASE_URL=
+
+EMBEDDING_MODEL=BAAI/bge-m3
+
+#coheres api
+CO_API_KEY=
+
+#chatgrok apikey
+ GROQ_API_KEY=
+
+LLM_PROVIDER=groq
+LLM_MODEL=openai/gpt-oss-20b
