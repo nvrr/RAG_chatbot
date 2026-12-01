@@ -6,8 +6,8 @@ from sqlalchemy import text
 from langchain_community.document_loaders import DirectoryLoader, TextLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from app.vectorstore import vectorstore
-from app.config import DATABASE_URL
+from app.modules.rag.vectorstore.pgvector import vectorstore
+from app.config.rag import DATABASE_URL
 
 # DOCUMENT_DIR = Path("documents")
 

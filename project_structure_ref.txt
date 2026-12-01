@@ -1,0 +1,90 @@
+app/
+│
+├── main.py
+├── dependencies.py
+│
+├── core/
+│   ├── config.py
+│   ├── security.py
+│   └── exceptions.py
+│
+├── db/
+│   ├── database.py
+│   ├── session.py
+│   └── base.py
+│
+├── api/
+│   └── v1/
+│       └── router.py
+│
+├── modules/
+│   │
+│   ├── products/
+│   │   ├── router.py
+│   │   ├── schemas.py
+│   │   ├── models.py
+│   │   ├── service.py
+│   │   └── repository.py
+│   │
+│   ├── orders/
+│   │   ├── router.py
+│   │   ├── schemas.py
+│   │   ├── models.py
+│   │   ├── service.py
+│   │   └── repository.py
+│   │
+│   ├── conversations/
+│   │   ├── models.py
+│   │   ├── schemas.py
+│   │   ├── service.py
+│   │   └── repository.py
+│   │
+│   └── rag/
+│       ├── router.py
+│       ├── schemas.py
+│       ├── service.py
+│       │
+│       ├── bots/
+│       │   ├── registry.py
+│       │   ├── config.py
+│       │   └── definitions/
+│       │       ├── product_bot.py
+│       │       ├── order_bot.py
+│       │       ├── support_bot.py
+│       │       └── inventory_bot.py
+│       │
+│       ├── engine/
+│       │   ├── pipeline.py
+│       │   ├── query_rewriter.py
+│       │   ├── query_expander.py
+│       │   ├── hybrid_retriever.py
+│       │   ├── rrf.py
+│       │   ├── reranker.py
+│       │   └── answer_generator.py
+│       │
+│       ├── data_sources/
+│       │   ├── base.py
+│       │   ├── vector_source.py
+│       │   ├── sql_source.py
+│       │   └── document_source.py
+│       │
+│       ├── prompts/
+│       │   ├── query_prompts.py
+│       │   └── answer_prompts.py
+│       │
+│       └── ingestion/
+│           ├── loader.py
+│           ├── chunker.py
+│           └── embedding.py
+│
+├── vectorstore/
+│   └── pgvector.py
+│
+└── tests/
+    ├── products/
+    ├── orders/
+    └── rag/
+        ├── test_bots.py
+        ├── test_pipeline.py
+        ├── test_retrieval.py
+        └── test_ingestion.py

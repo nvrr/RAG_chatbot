@@ -4,12 +4,9 @@ import logging
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_ollama import ChatOllama
 
-from app.config import LLM_MODEL, OLLAMA_BASE_URL
-from app.vectorstore import vectorstore, COLLECTION_NAME
-from app.database import engine
-from app.retrievers.keyword_retriever import PostgresFullTextRetriever
-from app.rerankers.cohere_reranker import rerank_documents
-from app.retrievers.hybrid_retriever import hybrid_search
+from app.config.rag import LLM_MODEL, OLLAMA_BASE_URL
+from app.modules.rag.engine.rerankers.cohere_reranker import rerank_documents
+from app.modules.rag.engine.retrievers.hybrid_retriever import hybrid_search
 
 from typing import Literal, Optional
 from pydantic import BaseModel, Field

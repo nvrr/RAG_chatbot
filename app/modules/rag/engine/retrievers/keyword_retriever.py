@@ -7,7 +7,7 @@ from langchain_core.retrievers import BaseRetriever
 from langchain_core.callbacks import CallbackManagerForRetrieverRun
 from pydantic import ConfigDict
 
-from app.database import engine
+from app.config.database import engine
 
 
 class PostgresFullTextRetriever(BaseRetriever):
