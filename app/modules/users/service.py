@@ -6,6 +6,8 @@ from fastapi import HTTPException
 
 from app.modules.users.models import User
 from app.config.security import hash_password, is_password_strong_enough
+from app.modules.email.service import create_email_otp
+from app.modules.email.sender import send_otp_email
 
 async def create_user_account(data,session):
 
@@ -23,9 +25,16 @@ async def create_user_account(data,session):
     user.email = data.email 
     user.password = hash_password(data.password)  
     user.is_active = False
+    user.is_verified = False
 
     session.add(user)
     session.commit()
     session.refresh(user)
+
+    # Generate and send OTP
+    otp = create_email_otp(session, user.id)
+
+    # Send OTP ro users email
+    await send_otp_email(user.email, otp)
 
     return user

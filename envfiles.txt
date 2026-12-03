@@ -13,3 +13,12 @@ CO_API_KEY=
 LLM_PROVIDER=groq
 LLM_MODEL=openai/gpt-oss-20b
 LLM_VISION_MODEL=qwen/qwen3.8-27b
+
+
+# for email verification
+OTP_SECRET=usesome coond to generate code
+
+RESEND_API_KEY=resndapikey
+EMAIL_FROM=onboarding@resend.dev
+
+ pip install "resend[async]"      
