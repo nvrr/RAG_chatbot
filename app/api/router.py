@@ -1,9 +1,10 @@
 
 from fastapi import APIRouter
 
-from app.modules.rag.router import router as rag_router
-
+from app.modules.rag.router import rag_router
+from app.modules.users.router import user_router
 
 api_router = APIRouter()
 
 api_router.include_router(rag_router)
+api_router.include_router(user_router)

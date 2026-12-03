@@ -1,7 +1,10 @@
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, status, HTTPException
+from sqlalchemy.orm import Session
 
-from app.modules.rag.schemas import ChatRequest
+from app.config.database import get_session
+
+from app.modules.rag.schemas import ChatRequest, RAGResponse
 
 from app.modules.rag.engine.pipeline import generate_answer
 
@@ -12,12 +15,18 @@ from app.modules.rag.engine.exceptions import (
     RAGError,
 )
 
+rag_router = APIRouter(
+    prefix="/rag",
+    tags=["RAG"],
+    responses={404: {"description": "Not found"}},
+)
 
-router = APIRouter(tags=["RAG"])
+# @user_router.post("/register", status_code=status.HTTP_201_CREATED, response_model=UserResponse)
+# async def register_user(data: RegisterUserRequest, session: Session = Depends(get_session)):
+#     return await create_user_account(data, session)
 
-
-@router.post("/chat")
-def chat(request: ChatRequest):
+@rag_router.post("/chat",status_code=status.HTTP_201_CREATED, response_model=RAGResponse)
+def chat(request: ChatRequest,session: Session = Depends(get_session)):
 
     try:
         return generate_answer(request.question)

@@ -1,37 +1,55 @@
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from contextlib import asynccontextmanager
+
 
 from app.api.router import api_router
+from app.config.database import  engine
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Application startup
+    print("Starting E-commerce AI API")
+
+    yield
+
+    # Shutdown
+    engine.dispose()
+
+    print("E-commerce AI API stopped")
+
+    # Application shutdown
+    # Add cleanup logic here if needed
 
 
-app = FastAPI(
-    title="Basic RAG API",
-    version="1.0.0"
-)
+def create_application() -> FastAPI:
+    application = FastAPI(
+        title="E-commerce AI API",
+        version="1.0.0",
+        lifespan=lifespan
+    )
+
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=[
+            "http://localhost:5173",
+            "http://localhost:5174",
+            "http://localhost:3000"
+        ],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    application.include_router(api_router)
+
+    return application
 
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://localhost:5174",
-        "http://localhost:3000"
-    ],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+app = create_application()
 
 
 @app.get("/")
 def root():
-    return {"message": "Hello World"}
-
-
-@app.get("/health")
-def health():
-    return {"status": "ok"}
-
-
-app.include_router(api_router)
+    return {"message": "E-commerce AI API"}
