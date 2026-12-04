@@ -1,14 +1,17 @@
 import os
 import resend
 
+from app.config.settings import get_settings 
 
-resend.api_key = os.getenv("RESEND_API_KEY")
+settings = get_settings()
+
+resend.api_key = settings.RESEND_API_KEY.get_secret_value()
 
 
 async def send_otp_email(to_email: str, otp: str):
 
     params = {
-        "from": os.getenv("EMAIL_FROM"),
+        "from": settings.EMAIL_FROM,
         "to": [to_email],
         "subject": "Verify your email address",
         "html": f"""

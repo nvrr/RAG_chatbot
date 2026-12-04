@@ -2,26 +2,21 @@ import os
 
 from dotenv import load_dotenv
 
+from app.config.settings import get_settings
+
 load_dotenv()
 
-DATABASE_URL = os.getenv("DATABASE_URL")
+settings = get_settings()
 
-EMBEDDING_MODEL = os.getenv(
-    "EMBEDDING_MODEL",
-    "BAAI/BGE-M3"
-)
+DATABASE_URL = settings.DATABASE_URL.get_secret_value()
 
-LLM_PROVIDER = os.getenv("LLM_PROVIDER", "groq")
+EMBEDDING_MODEL = settings.EMBEDDING_MODEL
 
-LLM_MODEL = os.getenv(
-    "LLM_MODEL",
-    "openai/gpt-oss-20b"
-)
+LLM_PROVIDER = settings.LLM_PROVIDER
 
-LLM_VISION_MODEL = os.getenv(
-    "LLM_VISION_MODEL",
-    "qwen/qwen3.8-27b"
-)
+LLM_MODEL = settings.LLM_MODEL
+
+LLM_VISION_MODEL = settings.LLM_VISION_MODEL
 
 # OLLAMA_BASE_URL = os.getenv(
 #     "OLLAMA_BASE_URL",

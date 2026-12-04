@@ -5,10 +5,16 @@ from typing import Generator
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-DATABASE_URL = os.getenv("DATABASE_URL")
+from app.config.settings import get_settings
+
+
+settings = get_settings() 
+
+DATABASE_URL = settings.DATABASE_URL.get_secret_value()
+
 
 engine = create_engine(
-DATABASE_URL,
+    DATABASE_URL,
 echo=False,
 pool_pre_ping=True,
 pool_recycle=1800,

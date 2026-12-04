@@ -3,8 +3,12 @@ import secrets
 import hashlib
 import hmac
 
+from app.config.settings import get_settings
 
-OTP_SECRET = os.getenv("OTP_SECRET")
+settings = get_settings()
+
+
+OTP_SECRET = settings.OTP_SECRET.get_secret_value()
 
 if not OTP_SECRET:
     raise RuntimeError("OTP_SECRET is missing from environment variables")
