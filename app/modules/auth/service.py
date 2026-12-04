@@ -1,7 +1,7 @@
 
 
 from datetime import datetime, timedelta, timezone
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
 
@@ -216,6 +216,26 @@ def refresh_user_tokens(refresh_token: str, db: Session) -> dict:
         "token_type": "bearer",
         "expires_in": settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
     }
+
+# =======================================================================
+
+from sqlalchemy import update
+
+def logout_all_devices(user_id: int, db: Session) -> None:
+
+    db.execute(
+        update(UserToken)
+        .where(
+            UserToken.user_id == user_id,
+            UserToken.revoked_at.is_(None),
+        )
+        .values(revoked_at=func.now())
+    )
+
+    db.commit()
+
+
+
 
 
 
