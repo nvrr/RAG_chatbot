@@ -12,6 +12,7 @@ from app.config.jwt import (
     generate_session_id,
     create_access_token,
     generate_refresh_token,
+    decode_refresh_token
 )
 from app.config.security import hash_token
 
@@ -163,4 +164,58 @@ def logout_user(session_id: str, db: Session) -> None:
     if user_token:
         user_token.revoked_at = datetime.now(timezone.utc)
         db.commit()
+
+# =================================================================
+def refresh_user_tokens(refresh_token: str, db: Session) -> dict:
+
+    # 1. Decode and validate refresh token
+    payload = decode_refresh_token(refresh_token)
+
+    user_id = payload.get("user_id")
+    session_id = payload.get("session_id")
+
+    if not user_id or not session_id:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid refresh token",
+        )
+
+    # 2. Find the existing session
+    user_token = db.scalar(
+        select(UserToken).where(
+            UserToken.user_id == int(user_id),
+            UserToken.access_key_hash == hash_token(session_id),
+            UserToken.refresh_token_hash == hash_token(refresh_token),
+            UserToken.revoked_at.is_(None),
+            UserToken.expires_at > datetime.now(timezone.utc),
+        )
+    )
+
+    if not user_token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Refresh token expired, revoked, or already used",
+        )
+
+    # 3. Generate new tokens for the same session
+    new_access_token = create_access_token(user_id, session_id)
+    new_refresh_token = generate_refresh_token(user_id, session_id)
+
+    # 4. Replace the old refresh-token hash
+    user_token.refresh_token_hash = hash_token(new_refresh_token)
+    user_token.expires_at = datetime.now(timezone.utc) + timedelta(
+        days=settings.REFRESH_TOKEN_EXPIRE_DAYS
+    )
+
+    db.commit()
+
+    # 5. Return new tokens
+    return {
+        "access_token": new_access_token,
+        "refresh_token": new_refresh_token,
+        "token_type": "bearer",
+        "expires_in": settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+    }
+
+
 

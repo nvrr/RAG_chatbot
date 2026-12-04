@@ -4,8 +4,8 @@ from sqlalchemy.orm import Session
 
 from app.config.database import get_session
 from app.config.responses import BaseResponse
-from app.modules.auth.schemas import LoginRequest, LoginResponse
-from app.modules.auth.service import login_user
+from app.modules.auth.schemas import LoginRequest, LoginResponse, RefreshTokenRequest
+from app.modules.auth.service import login_user, refresh_user_tokens, refresh_user_tokens
 from app.config.jwt import decode_access_token
 from app.modules.auth.dependencies import auth_scheme, get_current_user
 from app.modules.auth.service import logout_user
@@ -50,4 +50,24 @@ def user_logout(
         "success": True,
         "message": "Logout successful",
         "data": None,
+    }
+
+# refresh token route
+@auth_router.post(
+    "/refresh",
+    response_model=BaseResponse[LoginResponse],
+)
+def refresh_tokens(
+    refresh_data: RefreshTokenRequest,
+    db: Session = Depends(get_session),
+):
+    tokens = refresh_user_tokens(
+        refresh_token=refresh_data.refresh_token,
+        db=db,
+    )
+
+    return {
+        "success": True,
+        "message": "Tokens refreshed successfully",
+        "data": tokens,
     }
