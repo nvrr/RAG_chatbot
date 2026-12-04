@@ -1,0 +1,85 @@
+
+import secrets
+import jwt
+from datetime import datetime, timedelta, timezone
+
+
+from app.config.settings import get_settings
+
+settings = get_settings()
+
+
+def generate_session_id() -> str:
+    return secrets.token_urlsafe(32)
+
+
+def create_access_token(user_id: int, session_id: str) -> str:
+
+    now = datetime.now(timezone.utc)
+
+    payload = {
+    "user_id": str(user_id),
+    "session_id": session_id,
+    "token_type": "access",
+    "iat": int(now.timestamp()),#issued-at
+    "exp": int(
+            (now + timedelta(
+                minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
+            )).timestamp()
+        ),
+}
+
+    return jwt.encode(
+        payload,
+        settings.JWT_SECRET_KEY.get_secret_value(),
+        algorithm=settings.JWT_ALGORITHM,
+    )
+
+
+
+# payload = {
+#         "sub": str(user_id),
+#         "sid": session_id,
+#         "type": "access",
+#         "iat": now,
+#         "exp": now + timedelta(
+#             minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
+#         ),
+
+
+
+def generate_refresh_token(user_id: int, session_id: str) -> str:
+
+    current_time = datetime.now(timezone.utc)
+
+    payload = {
+        "user_id": str(user_id),
+        "session_id": session_id,
+        "token_type": "refresh",
+        "iat": int(current_time.timestamp()),#issued-at
+        "exp": int((current_time + timedelta(
+                        days=settings.REFRESH_TOKEN_EXPIRE_DAYS
+                    )).timestamp()
+                ),
+        # "iat": current_time,
+        # "exp": current_time + timedelta(
+        #     days=settings.REFRESH_TOKEN_EXPIRE_DAYS
+        # ),
+    }
+
+    return jwt.encode(
+        payload,
+        settings.JWT_SECRET_KEY.get_secret_value(),
+        algorithm=settings.JWT_ALGORITHM,
+    )
+
+# now = datetime.now(timezone.utc)
+
+# print(now)
+# # 2026-12-04 09:53:00+00:00
+
+#It converts a Python datetime into a Unix timestamp (number).
+# print(now.timestamp())
+# # 1796377980.0
+
+

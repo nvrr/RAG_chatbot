@@ -2,12 +2,13 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.config.database import get_session
-from app.modules.users.schemas import UserBaseResponse, UserResponse
+from app.modules.users.schemas import  UserResponse
 from app.modules.email.schemas import VerifyEmailOTP
 from app.modules.email.service import verify_email_otp
 from app.modules.email.schemas import ResendEmailOTP
 from app.modules.email.service import resend_email_otp
 from app.modules.email.sender import send_otp_email
+from app.config.responses import BaseResponse
 
 email_router = APIRouter(
     prefix="/email",
@@ -17,7 +18,7 @@ email_router = APIRouter(
 
 @email_router.post(
     "/verify",
-    response_model=UserBaseResponse[UserResponse]
+    response_model=BaseResponse[UserResponse]
 )
 def verify_email(data: VerifyEmailOTP, session: Session = Depends(get_session)):
 
@@ -27,7 +28,7 @@ def verify_email(data: VerifyEmailOTP, session: Session = Depends(get_session)):
         otp=data.otp
     )
 
-    return UserBaseResponse(
+    return BaseResponse(
         success=True,
         message="Email verified successfully",
         data=user

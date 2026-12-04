@@ -1,0 +1,124 @@
+
+
+from datetime import datetime, timedelta, timezone
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+from fastapi import HTTPException, status
+
+from app.modules.users.models import User, UserToken
+from app.config.security import verify_password
+from app.config.settings import get_settings
+from app.config.jwt import (
+    generate_session_id,
+    create_access_token,
+    generate_refresh_token,
+)
+from app.config.security import hash_token
+
+
+
+settings = get_settings()
+
+def login_user(email: str, password: str, db: Session) -> dict:
+
+    # Step 1: Verify user credentials
+    user = authenticate_user(
+        email=email,
+        password=password,
+        db=db,
+    )
+
+    # Step 2: Generate tokens and save login session
+    tokens = create_user_session(
+        user=user,
+        db=db,
+    )
+
+    return {
+    "success": True,
+    "message": "Login successful",
+    "data": tokens,  }
+
+def authenticate_user(email: str, password: str, db: Session) -> User:
+
+    # 1. Find user by email
+    user = db.scalar(
+        select(User).where(User.email == email)
+    )
+
+    # 2. Check user exists and password matches
+    if not user or not verify_password(password, user.password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid email or password"
+        )
+
+    # 3. Check account is active
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Your account is disabled"
+        )
+
+    # 4. Check email is verified
+    if not user.is_verified:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Please verify your email first"
+        )
+
+    return user
+
+# Generate access and refresh JWTs
+def create_user_session(user: User, db: Session) -> dict:
+
+    current_time = datetime.now(timezone.utc)
+
+    # 1. Generate a unique session ID
+    session_id = generate_session_id()
+
+    # 2. Generate access and refresh JWTs
+    access_token = create_access_token(
+        user_id=user.id,
+        session_id=session_id,
+    )
+
+    refresh_token = generate_refresh_token(
+        user_id=user.id,
+        session_id=session_id,
+    )
+
+    # 3. Calculate refresh session expiry
+    session_expiry = current_time + timedelta(
+        days=settings.REFRESH_TOKEN_EXPIRE_DAYS
+    )
+
+    # 4. Create database session record
+    user_token = UserToken(
+        user_id=user.id,
+        access_key_hash=hash_token(session_id),
+        refresh_token_hash=hash_token(refresh_token),
+        expires_at=session_expiry,
+    )
+
+    # 5. Save session in PostgreSQL
+    try:
+        db.add(user_token)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+
+    # 6. Return tokens to frontend
+    return {
+        "access_token": access_token,
+        "refresh_token": refresh_token,
+        "token_type": "bearer",
+        "expires_in": settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+    }
+
+
+
+
+
+

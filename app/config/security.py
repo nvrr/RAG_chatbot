@@ -1,4 +1,5 @@
 from passlib.context import CryptContext
+import hashlib
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
@@ -30,3 +31,14 @@ def is_password_strong_enough(password: str) -> bool:
         return False
 
     return True
+
+
+
+
+#for login jwt auth
+
+
+def hash_token(token: str) -> str:
+    return hashlib.sha256(
+        token.encode("utf-8")
+    ).hexdigest()

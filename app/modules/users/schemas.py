@@ -1,17 +1,8 @@
 
-from typing import Union, Generic, TypeVar
+from typing import Union
 from datetime import datetime
 
-from pydantic import EmailStr, Field, BaseModel, ConfigDict
-
-
-T = TypeVar("T")
-
-class UserBaseResponse(BaseModel, Generic[T]):
-    model_config = ConfigDict(from_attributes=True, arbitrary_types_allowed=True)
-    success: bool
-    message: str
-    data: T | None = None
+from pydantic import EmailStr, Field, BaseModel
 
 
 class RegisterUserRequest(BaseModel):
@@ -36,28 +27,3 @@ class UserResponse(BaseModel):
     is_active: bool
     created_at: Union[str, None, datetime] = None
 
-
-
-# used in another location
-# from typing import Generic, TypeVar
-
-# from pydantic import BaseModel, ConfigDict
-
-# T = TypeVar("T")
-
-# class BaseResponse(BaseModel, Generic[T]):
-#     model_config = ConfigDict(from_attributes=True, arbitrary_types_allowed=True)
-#     success: bool
-#     message: str
-#     data: T | None = None
-
-#     @router.get("/{user_id}", response_model=BaseResponse[UserResponse])
-# def get_user(user_id: int, db: Session = Depends(get_session)):
-
-#     user = db.query(User).filter(User.id == user_id).first()
-
-#     return BaseResponse(
-#         success=True,
-#         message="User fetched successfully",
-#         data=user
-#     )

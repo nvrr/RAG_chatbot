@@ -22,3 +22,14 @@ RESEND_API_KEY=resndapikey
 EMAIL_FROM=onboarding@resend.dev
 
  pip install "resend[async]"      
+
+
+
+
+
+ commands:
+python -c "import secrets; print(secrets.token_urlsafe(64))"
+
+
+
+

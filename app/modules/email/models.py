@@ -9,6 +9,7 @@ from sqlalchemy import (
     func,
     text,
 )
+from sqlalchemy.orm import mapped_column
 from app.config.database import Base
 
 
@@ -17,7 +18,7 @@ class EmailOTP(Base):
 
     id = Column(Integer, primary_key=True, autoincrement=True)
 
-    user_id = Column(
+    user_id = mapped_column(
         Integer,
         ForeignKey("users.id", ondelete="CASCADE"),
         nullable=False,

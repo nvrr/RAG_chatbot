@@ -21,9 +21,6 @@ rag_router = APIRouter(
     responses={404: {"description": "Not found"}},
 )
 
-# @user_router.post("/register", status_code=status.HTTP_201_CREATED, response_model=UserResponse)
-# async def register_user(data: RegisterUserRequest, session: Session = Depends(get_session)):
-#     return await create_user_account(data, session)
 
 @rag_router.post("/chat",status_code=status.HTTP_201_CREATED, response_model=RAGResponse)
 def chat(request: ChatRequest,session: Session = Depends(get_session)):
