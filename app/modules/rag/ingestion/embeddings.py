@@ -1,8 +1,14 @@
 from langchain_huggingface import HuggingFaceEmbeddings
+from functools import lru_cache
+from app.config.settings import get_settings
 
-from app.config.rag import EMBEDDING_MODEL
+settings = get_settings() 
 
-embedddings = HuggingFaceEmbeddings(
+EMBEDDING_MODEL = settings.EMBEDDING_MODEL
+
+@lru_cache(maxsize=1)
+def get_embeddings():
+    return HuggingFaceEmbeddings(
     model_name=EMBEDDING_MODEL,
 
     model_kwargs={

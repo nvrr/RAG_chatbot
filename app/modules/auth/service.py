@@ -18,6 +18,8 @@ from app.config.security import hash_token
 
 
 settings = get_settings()
+REFRESH_TOKEN_EXPIRE_DAYS = settings.REFRESH_TOKEN_EXPIRE_DAYS
+ACCESS_TOKEN_EXPIRE_MINUTES = settings.ACCESS_TOKEN_EXPIRE_MINUTES
 
 def login_user(email: str, password: str, db: Session) -> dict:
 
@@ -90,7 +92,7 @@ def create_user_session(user: User, db: Session) -> dict:
 
     # 3. Calculate refresh session expiry
     session_expiry = current_time + timedelta(
-        days=settings.REFRESH_TOKEN_EXPIRE_DAYS
+        days=REFRESH_TOKEN_EXPIRE_DAYS
     )
 
     # 4. Create database session record
@@ -114,7 +116,7 @@ def create_user_session(user: User, db: Session) -> dict:
         "access_token": access_token,
         "refresh_token": refresh_token,
         "token_type": "bearer",
-        "expires_in": settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        "expires_in": ACCESS_TOKEN_EXPIRE_MINUTES * 60,
     }
 
 
@@ -204,7 +206,7 @@ def refresh_user_tokens(refresh_token: str, db: Session) -> dict:
     # 4. Replace the old refresh-token hash
     user_token.refresh_token_hash = hash_token(new_refresh_token)
     user_token.expires_at = datetime.now(timezone.utc) + timedelta(
-        days=settings.REFRESH_TOKEN_EXPIRE_DAYS
+        days=REFRESH_TOKEN_EXPIRE_DAYS
     )
 
     db.commit()
@@ -214,7 +216,7 @@ def refresh_user_tokens(refresh_token: str, db: Session) -> dict:
         "access_token": new_access_token,
         "refresh_token": new_refresh_token,
         "token_type": "bearer",
-        "expires_in": settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        "expires_in": ACCESS_TOKEN_EXPIRE_MINUTES * 60,
     }
 
 # =======================================================================

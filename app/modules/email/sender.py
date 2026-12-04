@@ -5,13 +5,14 @@ from app.config.settings import get_settings
 
 settings = get_settings()
 
+EMAIL_FROM = settings.EMAIL_FROM
 resend.api_key = settings.RESEND_API_KEY.get_secret_value()
 
 
 async def send_otp_email(to_email: str, otp: str):
 
     params = {
-        "from": settings.EMAIL_FROM,
+        "from": EMAIL_FROM,
         "to": [to_email],
         "subject": "Verify your email address",
         "html": f"""

@@ -3,11 +3,12 @@ from typing import Dict, List
 
 from langchain_core.prompts import ChatPromptTemplate
 
-from app.modules.rag.engine.llm import llm
+from app.modules.rag.engine.llm import get_llm
 from app.modules.rag.prompts.query_prompts import rewrite_prompt
 
 logger = logging.getLogger(__name__)
 
+llm = get_llm()
 
 def rewrite_question(question: str, recent_history: List[Dict]) -> str:
     """Rewrite a follow-up question as a standalone retrieval query."""

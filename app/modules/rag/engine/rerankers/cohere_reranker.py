@@ -17,10 +17,12 @@ load_dotenv()
 
 settings = get_settings()
 
+CO_API_KEY = settings.CO_API_KEY.get_secret_value()
+
 @lru_cache(maxsize=1)
 def get_reranker() -> CohereRerank:
 
-    api_key = settings.CO_API_KEY.get_secret_value()
+    api_key = CO_API_KEY
    
 
     if not api_key:

@@ -3,7 +3,7 @@ import logging
 from collections import defaultdict
 from typing import List
 
-from app.modules.rag.vectorstore.pgvector import vectorstore, COLLECTION_NAME
+from app.modules.rag.vectorstore.pgvector import get_vectorstore, COLLECTION_NAME
 
 from app.config.database import engine
 from app.modules.rag.engine.retrievers.keyword_retriever import PostgresFullTextRetriever
@@ -16,7 +16,7 @@ KEYWORD_WEIGHT = 0.3
 
 RRF_CONSTANT = 60
 
-
+vectorstore =   get_vectorstore()
 # --------------------------------
 # 1. Configure retrievers
 # --------------------------------

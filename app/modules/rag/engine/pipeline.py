@@ -4,7 +4,7 @@ import logging
 
 from typing import List
 
-from app.modules.rag.engine.llm import llm
+from app.modules.rag.engine.llm import get_llm
 
 from app.modules.rag.engine.exceptions import (
     LLMServiceError,
@@ -34,7 +34,7 @@ from app.modules.rag.engine.chat_history import (
 
 logger = logging.getLogger(__name__)
 
-
+llm = get_llm()
 
 # --------------------------------
 # Generate answer with chat history
@@ -252,17 +252,3 @@ def generate_answer(question: str):
         ],
     }
 
-
-
-
-
-
-
-
-
-
-
-
-
-if __name__ == "__main__":
-    generate_answer()

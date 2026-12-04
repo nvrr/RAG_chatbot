@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     # Embeddings
     EMBEDDING_MODEL: str = "BAAI/bge-m3"
 
+    # vecorstore collecion name
+    COLLECTION_NAME:str = "rag_documents"
+
     # LLM configuration
     LLM_PROVIDER: str = "groq"
     LLM_MODEL: str = "openai/gpt-oss-20b"

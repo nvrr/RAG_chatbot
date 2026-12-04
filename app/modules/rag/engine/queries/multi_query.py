@@ -2,12 +2,16 @@ import logging
 import time
 from typing import List
 
-from app.modules.rag.engine.llm import llm
+from app.modules.rag.engine.llm import get_llm
 from app.modules.rag.engine.exceptions import LLMServiceError
 from app.modules.rag.engine.queries.models import QueryVariations
 from app.modules.rag.prompts.query_prompts import multi_query_prompt
 
 logger = logging.getLogger(__name__)
+
+
+llm = get_llm()
+
 
 start = time.perf_counter()
 

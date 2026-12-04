@@ -10,9 +10,7 @@ from langchain_core.documents import Document
 from langchain_core.messages import HumanMessage
 from langchain_groq import ChatGroq
 
-from app.config.rag import LLM_MODEL, LLM_VISION_MODEL
-
-
+from app.config.settings import get_settings
 from pathlib import Path
 
 from unstructured.partition.pdf import partition_pdf
@@ -24,7 +22,9 @@ from unstructured.partition.md import partition_md
 from unstructured.partition.csv import partition_csv
 from unstructured.partition.text import partition_text
 
-
+settings = get_settings()
+LLM_MODEL = settings.LLM_MODEL
+LLM_VISION_MODEL = settings.LLM_VISION_MODEL
 
 llm = ChatGroq(model=LLM_MODEL, temperature=0)
 

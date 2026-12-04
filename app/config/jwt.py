@@ -8,6 +8,10 @@ from jwt.exceptions import InvalidTokenError
 from app.config.settings import get_settings
 
 settings = get_settings()
+ACCESS_TOKEN_EXPIRE_MINUTES = settings.ACCESS_TOKEN_EXPIRE_MINUTES
+JWT_SECRET_KEY= settings.JWT_SECRET_KEY.get_secret_value()
+REFRESH_TOKEN_EXPIRE_DAYS = settings.REFRESH_TOKEN_EXPIRE_DAYS
+JWT_ALGORITHM = settings.JWT_ALGORITHM
 
 
 def generate_session_id() -> str:
@@ -25,15 +29,15 @@ def create_access_token(user_id: int, session_id: str) -> str:
     "iat": int(now.timestamp()),#issued-at
     "exp": int(
             (now + timedelta(
-                minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
+                minutes= ACCESS_TOKEN_EXPIRE_MINUTES
             )).timestamp()
         ),
 }
 
     return jwt.encode(
         payload,
-        settings.JWT_SECRET_KEY.get_secret_value(),
-        algorithm=settings.JWT_ALGORITHM,
+        JWT_SECRET_KEY,
+        algorithm=JWT_ALGORITHM,
     )
 
 
@@ -44,7 +48,7 @@ def create_access_token(user_id: int, session_id: str) -> str:
 #         "type": "access",
 #         "iat": now,
 #         "exp": now + timedelta(
-#             minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
+#             minutes=ACCESS_TOKEN_EXPIRE_MINUTES
 #         ),
 
 
@@ -59,19 +63,19 @@ def generate_refresh_token(user_id: int, session_id: str) -> str:
         "token_type": "refresh",
         "iat": int(current_time.timestamp()),#issued-at
         "exp": int((current_time + timedelta(
-                        days=settings.REFRESH_TOKEN_EXPIRE_DAYS
+                        days=REFRESH_TOKEN_EXPIRE_DAYS
                     )).timestamp()
                 ),
         # "iat": current_time,
         # "exp": current_time + timedelta(
-        #     days=settings.REFRESH_TOKEN_EXPIRE_DAYS
+        #     days=REFRESH_TOKEN_EXPIRE_DAYS
         # ),
     }
 
     return jwt.encode(
         payload,
-        settings.JWT_SECRET_KEY.get_secret_value(),
-        algorithm=settings.JWT_ALGORITHM,
+        JWT_SECRET_KEY,
+        algorithm=JWT_ALGORITHM,
     )
 
 # now = datetime.now(timezone.utc)
@@ -90,8 +94,8 @@ def decode_access_token(token: str) -> dict:
     try:
         payload = jwt.decode(
             token,
-            settings.JWT_SECRET_KEY.get_secret_value(),
-            algorithms=[settings.JWT_ALGORITHM],
+            JWT_SECRET_KEY,
+            algorithms=[JWT_ALGORITHM],
         )
 
         if payload.get("token_type") != "access":
@@ -116,8 +120,8 @@ def decode_refresh_token(token: str) -> dict:
     try:
         payload = jwt.decode(
             token,
-            settings.JWT_SECRET_KEY.get_secret_value(),
-            algorithms=[settings.JWT_ALGORITHM],
+            JWT_SECRET_KEY,
+            algorithms=[JWT_ALGORITHM],
         )
 
         if payload.get("token_type") != "refresh":

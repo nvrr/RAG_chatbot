@@ -2,9 +2,10 @@
 from sqlalchemy import text
 
 from app.modules.rag.ingestion.loaders.pdf_loader import load_pdf
-from app.modules.rag.vectorstore.pgvector import vectorstore
-from app.config.rag import DATABASE_URL
+from app.modules.rag.vectorstore.pgvector import get_vectorstore
 
+
+vectorstore  = get_vectorstore()
 
 def create_vector_store(chunks):
     """Store document chunks in PostgreSQL using PGVector"""
