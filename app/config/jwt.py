@@ -99,7 +99,7 @@ def decode_access_token(token: str) -> dict:
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Invalid token type",
             )
-        print(f"Decoded access token payload: {payload}")
+        # print(f"Decoded access token payload: {payload}")
 
         return payload
 

@@ -1,11 +1,15 @@
 from fastapi import APIRouter, Depends, status
+from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 
 from app.config.database import get_session
 from app.config.responses import BaseResponse
 from app.modules.auth.schemas import LoginRequest, LoginResponse
 from app.modules.auth.service import login_user
-
+from app.config.jwt import decode_access_token
+from app.modules.auth.dependencies import auth_scheme, get_current_user
+from app.modules.auth.service import logout_user
+from app.modules.users.models import User
 
 auth_router = APIRouter(
     prefix="/auth",
@@ -27,3 +31,23 @@ def user_login(
         password=login_data.password,
         db=db,
     )
+
+
+@auth_router.post("/logout", response_model=BaseResponse[None])
+def user_logout(
+    credentials: HTTPAuthorizationCredentials = Depends(auth_scheme),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_session),
+):
+    payload = decode_access_token(credentials.credentials)
+
+    logout_user(
+        session_id=payload["session_id"],
+        db=db,
+    )
+
+    return {
+        "success": True,
+        "message": "Logout successful",
+        "data": None,
+    }

@@ -27,3 +27,5 @@ class UserResponse(BaseModel):
     is_active: bool
     created_at: datetime | None = None
 
+class UserUpdateRequest(BaseModel):
+    name: str = Field(min_length=2, max_length=150)

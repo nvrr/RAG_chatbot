@@ -148,5 +148,19 @@ def verify_user_session(
 
     return user_token
 
+# ===============================================================
 
+def logout_user(session_id: str, db: Session) -> None:
+    session_hash = hash_token(session_id)
+
+    user_token = db.scalar(
+        select(UserToken).where(
+            UserToken.access_key_hash == session_hash,
+            UserToken.revoked_at.is_(None),
+        )
+    )
+
+    if user_token:
+        user_token.revoked_at = datetime.now(timezone.utc)
+        db.commit()
 
