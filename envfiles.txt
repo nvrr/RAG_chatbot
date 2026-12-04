@@ -31,5 +31,13 @@ EMAIL_FROM=onboarding@resend.dev
 python -c "import secrets; print(secrets.token_urlsafe(64))"
 
 
+//app/jobs/cleanup function to execute manually//clean up expired user token from db
+For automatic daily execution, we need a scheduler.
+For production: Use a cloud scheduler or Cron to run the cleanup script once daily.
+Our current setup is ready for scheduling; we haven't configured the schedule yet.
+
+python -m app.jobs.cleanup_sessions
+
+
 
 

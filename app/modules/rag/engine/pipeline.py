@@ -251,3 +251,18 @@ def generate_answer(question: str):
             for document in top_chunks
         ],
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+if __name__ == "__main__":
+    generate_answer()

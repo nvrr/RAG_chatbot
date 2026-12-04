@@ -1,7 +1,7 @@
 
 
 from datetime import datetime, timedelta, timezone
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update, delete
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
 
@@ -219,8 +219,6 @@ def refresh_user_tokens(refresh_token: str, db: Session) -> dict:
 
 # =======================================================================
 
-from sqlalchemy import update
-
 def logout_all_devices(user_id: int, db: Session) -> None:
 
     db.execute(
@@ -234,6 +232,24 @@ def logout_all_devices(user_id: int, db: Session) -> None:
 
     db.commit()
 
+# =====================================================================
+
+# cleanup usertokens if expired, after logout all devices api, we got revoke_at:date,but expiry stills..
+#  For production: Use a cloud scheduler or Cron to run the cleanup script once daily.
+
+def cleanup_expired_sessions(db: Session) -> int:
+
+    result = db.execute(
+        delete(UserToken).where(
+            UserToken.expires_at <= func.now()
+        )
+    )
+
+    db.commit()
+
+    return result.rowcount
+
+# =================================================================
 
 
 
