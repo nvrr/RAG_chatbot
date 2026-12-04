@@ -25,5 +25,5 @@ class UserResponse(BaseModel):
     name: str
     email: EmailStr
     is_active: bool
-    created_at: Union[str, None, datetime] = None
+    created_at: datetime | None = None
 

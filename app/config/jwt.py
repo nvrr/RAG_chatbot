@@ -2,7 +2,8 @@
 import secrets
 import jwt
 from datetime import datetime, timedelta, timezone
-
+from fastapi import HTTPException, status
+from jwt.exceptions import InvalidTokenError
 
 from app.config.settings import get_settings
 
@@ -83,3 +84,29 @@ def generate_refresh_token(user_id: int, session_id: str) -> str:
 # # 1796377980.0
 
 
+# ===========================================================
+
+def decode_access_token(token: str) -> dict:
+    try:
+        payload = jwt.decode(
+            token,
+            settings.JWT_SECRET_KEY.get_secret_value(),
+            algorithms=[settings.JWT_ALGORITHM],
+        )
+
+        if payload.get("token_type") != "access":
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid token type",
+            )
+        print(f"Decoded access token payload: {payload}")
+
+        return payload
+
+    except InvalidTokenError:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired access token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+        

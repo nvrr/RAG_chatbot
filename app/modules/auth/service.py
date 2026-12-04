@@ -16,7 +16,6 @@ from app.config.jwt import (
 from app.config.security import hash_token
 
 
-
 settings = get_settings()
 
 def login_user(email: str, password: str, db: Session) -> dict:
@@ -118,7 +117,36 @@ def create_user_session(user: User, db: Session) -> dict:
     }
 
 
+#=====================================
 
+
+#1. check whether the login session is still active in PostgreSQL.
+#2.  Why? A JWT can be valid but its session may have been revoked 
+#         because the user logged out.
+
+def verify_user_session(
+    session_id: str,
+    db: Session,
+) -> UserToken:
+
+    session_hash = hash_token(session_id)
+
+    user_token = db.scalar(
+        select(UserToken).where(
+            UserToken.access_key_hash == session_hash,
+            UserToken.revoked_at.is_(None),
+            UserToken.expires_at > datetime.now(timezone.utc),
+        )
+    )
+
+    if not user_token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Session expired or revoked",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    return user_token
 
 
 
