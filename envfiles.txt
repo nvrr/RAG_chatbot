@@ -40,4 +40,8 @@ python -m app.jobs.cleanup_sessions
 
 
 
+FRONTEND_URL=http://localhost:5173
+
+
+
 

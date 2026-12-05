@@ -4,8 +4,8 @@ from sqlalchemy.orm import Session
 
 from app.config.database import get_session
 from app.config.responses import BaseResponse
-from app.modules.auth.schemas import LoginRequest, LoginResponse, RefreshTokenRequest
-from app.modules.auth.service import login_user, refresh_user_tokens, refresh_user_tokens, logout_all_devices
+from app.modules.auth.schemas import ForgotPasswordRequest, LoginRequest, LoginResponse, RefreshTokenRequest, ResetPasswordRequest
+from app.modules.auth.service import create_password_reset_token, login_user, refresh_user_tokens, refresh_user_tokens, logout_all_devices, reset_user_password
 from app.config.jwt import decode_access_token
 from app.modules.auth.dependencies import auth_scheme, get_current_user
 from app.modules.auth.service import logout_user
@@ -90,5 +90,38 @@ def logout_all(
     return {
         "success": True,
         "message": "Logged out from all devices successfully",
+        "data": None,
+    }
+
+
+@auth_router.post("/forgot-password")
+async def forgot_password(
+    request: ForgotPasswordRequest,
+    db: Session = Depends(get_session),
+):
+    await create_password_reset_token(request.email, db)
+
+    return {
+        "success": True,
+        "message": "If your email is registered, you will receive a password reset link.",
+        "data": None,
+    }
+
+
+
+@auth_router.post("/reset-password")
+def reset_password(
+    request: ResetPasswordRequest,
+    db: Session = Depends(get_session),
+):
+    reset_user_password(
+        token=request.token,
+        new_password=request.new_password,
+        db=db,
+    )
+
+    return {
+        "success": True,
+        "message": "Password reset successfully. Please log in.",
         "data": None,
     }

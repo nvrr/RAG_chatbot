@@ -50,6 +50,10 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 
+    # reset-token expiry
+    PASSWORD_RESET_TOKEN_EXPIRE_MINUTES: int = 15
+
+    FRONTEND_URL: str
 
 @lru_cache
 def get_settings() -> Settings:

@@ -1,3 +1,4 @@
+from html import escape
 import os
 import resend
 
@@ -20,6 +21,36 @@ async def send_otp_email(to_email: str, otp: str):
             <p>Your verification code is:</p>
             <h1>{otp}</h1>
             <p>This code expires in 10 minutes.</p>
+        """
+    }
+
+    return await resend.Emails.send_async(params)
+
+
+    
+async def send_password_reset_email(to_email: str, reset_url: str):
+
+    # prevents unsafe HTML injection.
+    safe_reset_url = escape(reset_url, quote=True)
+
+    params = {
+        "from": EMAIL_FROM,
+        "to": [to_email],
+        "subject": "Reset your password",
+        "html": f"""
+            <h2>Password Reset</h2>
+
+            <p>We received a request to reset your password.</p>
+
+            <p>
+                <a href="{safe_reset_url}">
+                    Reset Password
+                </a>
+            </p>
+
+            <p>This link expires in 15 minutes.</p>
+
+            <p>If you didn't request this, ignore this email.</p>
         """
     }
 
