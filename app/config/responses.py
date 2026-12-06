@@ -11,3 +11,4 @@ class BaseResponse(BaseModel, Generic[T]):
     success: bool
     message: str
     data: T | None = None
+

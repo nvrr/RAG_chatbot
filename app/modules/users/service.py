@@ -3,9 +3,10 @@
 
 
 from fastapi import HTTPException, status
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
+from sqlalchemy import select
 
-from app.modules.users.models import User
+from app.modules.users.models import User,Role
 from app.config.security import hash_password, is_password_strong_enough
 from app.modules.email.service import create_email_otp
 from app.modules.email.sender import send_otp_email
@@ -28,6 +29,21 @@ async def create_user_account(data,session):
     user.password = hash_password(data.password)  
     user.is_active = False
     user.is_verified = False
+
+#************For RBAC
+# role permission mapping
+    customer_role = session.scalar(
+    select(Role).where(Role.name == "customer")
+       ) #Role(id=1, name="customer")
+
+    if not customer_role:
+        raise HTTPException(
+            status_code=500,
+            detail="Default customer role is not configured",
+            )
+
+    user.roles.append(customer_role)
+    # ******** For RoleBAseAccessControl
 
     session.add(user)
     session.commit()
@@ -75,3 +91,23 @@ def delete_my_account_service(
 
     db.delete(current_user)
     db.commit()
+
+
+def get_user_with_roles_permissions(user_id: int, db: Session):
+    user = db.scalar(
+        select(User)
+        .options(
+            selectinload(User.roles)
+            .selectinload(Role.permissions)
+        )
+        .where(User.id == user_id)
+    )
+
+
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found",
+        )
+
+    return user

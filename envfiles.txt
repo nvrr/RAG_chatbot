@@ -45,3 +45,23 @@ FRONTEND_URL=http://localhost:5173
 
 
 
+
+
+
+
+
+
+
+
+
+RBAC architecture
+
+Table	Responsibility
+users	Stores user information
+roles	Stores available roles
+user_roles	Assigns roles to users
+permissions	Stores available actions
+role_permissions	Assigns permissions to roles
+
+
+

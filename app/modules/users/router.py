@@ -6,9 +6,10 @@ from sqlalchemy.orm import Session
 from app.config.database import get_session
 from app.modules.auth.dependencies import get_current_user
 from app.modules.users.models import User
-from app.modules.users.schemas import  RegisterUserRequest, UserResponse, UserUpdateRequest
-from app.modules.users.service import create_user_account, delete_my_account_service, get_user_by_id, update_user_profile
+from app.modules.users.schemas import  RegisterUserRequest, UserResponse, UserResponseWithRolesPermissions, UserUpdateRequest
+from app.modules.users.service import create_user_account, delete_my_account_service, get_user_by_id, get_user_with_roles_permissions, update_user_profile
 from app.config.responses import BaseResponse
+from app.modules.roles.dependencies import require_permission
 
 user_router = APIRouter(
     prefix="/users",
@@ -31,36 +32,34 @@ async def register_user(data: RegisterUserRequest, session: Session = Depends(ge
 
 @user_router.get(
     "/me",
-    response_model=BaseResponse[UserResponse],
+    response_model=BaseResponse[UserResponseWithRolesPermissions],
 )
 def get_my_profile(
     current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_session),
 ):
+    user = get_user_with_roles_permissions(current_user.id, db)
+
     return {
         "success": True,
         "message": "Profile retrieved successfully",
-        "data": current_user,
+        "data": user,
     }
 
 
 
 @user_router.get(
     "/{user_id}",
-    response_model=BaseResponse[UserResponse],
+    response_model=BaseResponse[UserResponseWithRolesPermissions],
 )
 def get_user_details(
     user_id: int,
     db: Session = Depends(get_session),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_permission("users.read")),
 ):
-    user = get_user_by_id(user_id, db)
+    # user = get_user_by_id(user_id, db)
+    user = get_user_with_roles_permissions(user_id, db)
 
-    # users to access only their own profiles
-    # if current_user.id != user_id:
-    #     raise HTTPException(
-    #     status_code=status.HTTP_403_FORBIDDEN,
-    #     detail="You cannot access this user's details",
-    # )
     return {
         "success": True,
         "message": "User details retrieved successfully",

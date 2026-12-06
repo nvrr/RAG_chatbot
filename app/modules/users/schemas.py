@@ -3,7 +3,8 @@ from typing import Union
 from datetime import datetime
 
 from pydantic import EmailStr, Field, BaseModel
-
+from app.config.schemas import ORMBaseModel
+from app.modules.roles.schemas import RoleResponse
 
 class RegisterUserRequest(BaseModel):
     name: str = Field(
@@ -20,7 +21,7 @@ class RegisterUserRequest(BaseModel):
 
 
     
-class UserResponse(BaseModel):
+class UserResponse(ORMBaseModel):
     id: int
     name: str
     email: EmailStr
@@ -29,3 +30,15 @@ class UserResponse(BaseModel):
 
 class UserUpdateRequest(BaseModel):
     name: str = Field(min_length=2, max_length=150)
+
+
+class UserResponseWithRolesPermissions(UserResponse):
+    roles: list[RoleResponse] = Field(default_factory=list)
+
+# =[] → Pydantic handles the mutable default safely.
+# Field(default_factory=list) → Explicitly creates a new list whenever a default is needed.
+
+
+
+
+
