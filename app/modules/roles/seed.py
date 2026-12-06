@@ -24,6 +24,7 @@ DEFAULT_PERMISSIONS = [
     "users.update",
     "users.delete",
     "users.roles.update",
+    "roles.permissions.update",
 ]
 
 ROLE_PERMISSION_MAP = {
