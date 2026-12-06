@@ -317,6 +317,14 @@ def ensure_not_last_active_admin(user: User, db: Session):
     if not is_admin:
         return
 
+    # Lock the admin role row //this protects against concurrent requests
+    db.scalar(
+        select(Role)
+        .where(Role.name == "admin")
+        .with_for_update()
+    )
+
+    # Count the 'active admins after acquiring the lock
     admin_count = db.scalar(
         select(func.count(User.id))
         .join(User.roles)
@@ -325,6 +333,7 @@ def ensure_not_last_active_admin(user: User, db: Session):
             User.is_active.is_(True),
         )
     )
+
 
     if admin_count <= 1:
         raise HTTPException(
