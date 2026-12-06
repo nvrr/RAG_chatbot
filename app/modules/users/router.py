@@ -7,7 +7,7 @@ from app.config.database import get_session
 from app.modules.auth.dependencies import get_current_user
 from app.modules.users.models import User
 from app.modules.users.schemas import  AdminCreateUserRequest, AdminUserUpdateRequest, RegisterUserRequest, UserResponse, UserResponseWithRolesPermissions, UserUpdateRequest
-from app.modules.users.service import admin_create_user, admin_delete_user, admin_update_user, create_user_account, delete_my_account_service, get_user_by_id, get_user_with_roles_permissions, update_user_profile
+from app.modules.users.service import admin_create_user, admin_delete_user, admin_update_user, assign_role_to_user, create_user_account, delete_my_account_service, get_user_by_id, get_user_with_roles_permissions, remove_role_from_user, update_user_profile
 from app.config.responses import BaseResponse
 from app.modules.roles.dependencies import require_permission
 
@@ -170,3 +170,47 @@ def delete_user(
         "message": "User deleted successfully",
         "data": None,
     }
+# ====================================================
+#Roles Assign
+@user_router.post(
+    "/{user_id}/roles/{role_id}",
+    response_model=BaseResponse[UserResponseWithRolesPermissions],
+)
+def assign_role(
+    user_id: int,
+    role_id: int,
+    db: Session = Depends(get_session),
+    current_user: User = Depends(
+        require_permission("users.roles.update")
+    ),
+):
+    user = assign_role_to_user(user_id, role_id, db)
+
+    return {
+        "success": True,
+        "message": "Role assigned successfully",
+        "data": user,
+    }
+
+@user_router.delete(
+    "/{user_id}/roles/{role_id}",
+    response_model=BaseResponse[UserResponseWithRolesPermissions],
+)
+def remove_role(
+    user_id: int,
+    role_id: int,
+    db: Session = Depends(get_session),
+    current_user: User = Depends(
+        require_permission("users.roles.update")
+    ),
+):
+    user = remove_role_from_user(user_id, role_id, db)
+
+    return {
+        "success": True,
+        "message": "Role removed successfully",
+        "data": user,
+    }
+
+
+    

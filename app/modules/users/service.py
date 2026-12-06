@@ -216,7 +216,78 @@ def admin_delete_user(user_id: int, db: Session):
 
 
 
-#    ================================================
+#    ===============Admin Assign new Role to user=================================
+def assign_role_to_user(
+    user_id: int,
+    role_id: int,
+    db: Session,
+):
+    user = db.get(User, user_id)
+
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found",
+        )
+
+    role = db.get(Role, role_id)
+
+    if not role:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Role not found",
+        )
+
+    if role in user.roles:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="User already has this role",
+        )
+
+    user.roles.append(role)
+
+    db.commit()
+    db.refresh(user)
+
+    return user
+
+
+def remove_role_from_user(
+    user_id: int,
+    role_id: int,
+    db: Session,
+):
+    user = db.get(User, user_id)
+
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found",
+        )
+
+    role = db.get(Role, role_id)
+
+    if not role:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Role not found",
+        )
+
+    if role not in user.roles:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="User does not have this role",
+        )
+
+    user.roles.remove(role)
+
+    db.commit()
+    db.refresh(user)
+
+    return user
+
+
+
 
 
 

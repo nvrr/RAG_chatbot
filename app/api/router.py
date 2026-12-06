@@ -5,10 +5,12 @@ from app.modules.rag.router import rag_router
 from app.modules.users.router import user_router
 from app.modules.email.router import email_router
 from app.modules.auth.router import auth_router
-
+from app.modules.roles.router import role_router
 api_router = APIRouter()
 
 api_router.include_router(rag_router)
 api_router.include_router(user_router)
 api_router.include_router(email_router)
 api_router.include_router(auth_router)
+api_router.include_router(role_router)
+
