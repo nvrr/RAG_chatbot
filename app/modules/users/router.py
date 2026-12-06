@@ -6,8 +6,8 @@ from sqlalchemy.orm import Session
 from app.config.database import get_session
 from app.modules.auth.dependencies import get_current_user
 from app.modules.users.models import User
-from app.modules.users.schemas import  RegisterUserRequest, UserResponse, UserResponseWithRolesPermissions, UserUpdateRequest
-from app.modules.users.service import create_user_account, delete_my_account_service, get_user_by_id, get_user_with_roles_permissions, update_user_profile
+from app.modules.users.schemas import  AdminCreateUserRequest, AdminUserUpdateRequest, RegisterUserRequest, UserResponse, UserResponseWithRolesPermissions, UserUpdateRequest
+from app.modules.users.service import admin_create_user, admin_delete_user, admin_update_user, create_user_account, delete_my_account_service, get_user_by_id, get_user_with_roles_permissions, update_user_profile
 from app.config.responses import BaseResponse
 from app.modules.roles.dependencies import require_permission
 
@@ -106,5 +106,67 @@ def delete_my_account(
     return {
         "success": True,
         "message": "Account deleted successfully",
+        "data": None,
+    }
+
+# ============================================
+#admin controll routes
+@user_router.post(
+    "/create_user",
+    status_code=status.HTTP_201_CREATED,
+    response_model=BaseResponse[UserResponse],
+)
+def create_user(
+    data: AdminCreateUserRequest,
+    db: Session = Depends(get_session),
+    current_user: User = Depends(require_permission("users.create")),
+):
+    user = admin_create_user(data, db)
+
+    return {
+        "success": True,
+        "message": "User created successfully",
+        "data": user,
+    }
+
+@user_router.put(
+    "/update_user/{user_id}",
+    response_model=BaseResponse[UserResponse],
+)
+def update_user(
+    user_id: int,
+    update_data: AdminUserUpdateRequest,
+    db: Session = Depends(get_session),
+    current_user: User = Depends(require_permission("users.update")),
+):
+    user = admin_update_user(user_id, update_data, db)
+
+    return {
+        "success": True,
+        "message": "User updated successfully",
+        "data": user,
+    }
+
+
+@user_router.delete(
+    "/remove_user/{user_id}",
+    response_model=BaseResponse[None],
+)
+def delete_user(
+    user_id: int,
+    db: Session = Depends(get_session),
+    current_user: User = Depends(require_permission("users.delete")),
+):
+    if current_user.id == user_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Use the delete my account endpoint to delete your own account",
+        )
+
+    admin_delete_user(user_id, db)
+
+    return {
+        "success": True,
+        "message": "User deleted successfully",
         "data": None,
     }

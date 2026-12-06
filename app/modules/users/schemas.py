@@ -39,6 +39,12 @@ class UserResponseWithRolesPermissions(UserResponse):
 # Field(default_factory=list) → Explicitly creates a new list whenever a default is needed.
 
 
+class AdminCreateUserRequest(BaseModel):
+    name: str = Field(min_length=3, max_length=150)
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
 
-
-
+class AdminUserUpdateRequest(BaseModel):
+    name: str | None = Field(default=None, min_length=2, max_length=150)
+    email: EmailStr | None = None
+    is_active: bool | None = None
