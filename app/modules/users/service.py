@@ -192,6 +192,18 @@ def admin_update_user(
 
     update_fields = update_data.model_dump(exclude_unset=True)
 
+    # Prevent deactivating the last active admin
+    # update_fields contains only the fields the admin actually sent.
+    # Case 1: Admin updates only the name  update_fields = {"name": "John"}
+    # update_fields.get("is_active") returns None.
+    # So, no need to check whether this is the last active admin.
+    # Case 2: Admin deactivates the user
+    # update_fields = {"is_active": False}
+    # The condition is True, so we check whether this user is the last active admin before deactivating them.
+
+    if update_fields.get("is_active") is False:
+        ensure_not_last_active_admin(user, db)
+
     for field, value in update_fields.items():
         if value is not None:
             setattr(user, field, value) #setattr() is a built-in Python function that dynamically updates an object's attribute.setattr(user, "name", "John Updated") ===user.name = "John Updated"
@@ -210,6 +222,8 @@ def admin_delete_user(user_id: int, db: Session):
             status_code=status.HTTP_404_NOT_FOUND,
             detail="User not found",
         )
+    # if admin is last admin, dont delete
+    ensure_not_last_active_admin(user, db)    
 
     db.delete(user)
     db.commit()
@@ -279,6 +293,10 @@ def remove_role_from_user(
             detail="User does not have this role",
         )
 
+   # Prevent removing the last active admin
+    if role.name == "admin":
+        ensure_not_last_active_admin(user, db)
+   
     user.roles.remove(role)
 
     db.commit()
@@ -286,7 +304,33 @@ def remove_role_from_user(
 
     return user
 
+# =================================================
+# reusable helper
+def ensure_not_last_active_admin(user: User, db: Session):
 
+    # Only check users who are active admins
+    if not user.is_active:
+        return
+
+    is_admin = any(role.name == "admin" for role in user.roles)
+
+    if not is_admin:
+        return
+
+    admin_count = db.scalar(
+        select(func.count(User.id))
+        .join(User.roles)
+        .where(
+            Role.name == "admin",
+            User.is_active.is_(True),
+        )
+    )
+
+    if admin_count <= 1:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot remove or deactivate the last active admin",
+        )
 
 
 
