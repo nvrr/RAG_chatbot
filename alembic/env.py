@@ -9,6 +9,13 @@ from app.config.database import Base, DATABASE_URL
 from app.modules.users.models import User
 from app.modules.email.models import EmailOTP
 from app.modules.auth.models import PasswordResetToken
+from app.modules.products.models import (
+    Category,
+    Product,
+    ProductImage,
+    ProductVariant,
+    ProductAttribute,
+)
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

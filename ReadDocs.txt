@@ -1,0 +1,50 @@
+
+{
+  "name": "iPhone 17",
+  "description": "Apple smartphone",
+  "brand": "Apple",
+  "category_id": 5,
+  "images": [
+    {
+      "image_url": "https://cdn.jiostore.online/v2/jmd-asp/jdprod/wrkr/products/pictures/item/free/resize-w:540/apple/494833068/0/C7pL1CSkWg-1ZHtiM-g_-Apple-iPhone-18-Pro-Max-Black-494833068-i-1.jpg",
+      "is_primary": true
+    },
+{
+      "image_url": "https://hi-stores.ru/upload/iblock/79c/vdtxdj6vg0x0b7b0jix2xz4q7yhgv84x.jpg",
+      "is_primary": false
+    },
+{
+      "image_url": "https://img.myipadbox.com/upload/store/detail_l/MPD3913B_1.jpg",
+      "is_primary": false
+    }
+  ],
+  "variants": [
+    {
+      "price": 79999,
+      "color": "Black",
+      "size": null,
+      "stock": 10
+    }
+  ],
+  "attributes": [
+    {
+      "attribute_name": "RAM",
+      "attribute_value": "8GB"
+    }
+  ]
+}
+
+{
+  "email": "user@example.com",
+  "password": "Abcdef@1"
+}
+
+
+"access_token": "
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiMTMiLCJzZXNzaW9uX2lkIjoiOXJaVFp6WXhhS0p6Wk10WnJMRndIWGV0U2ktMHdqRzVtQThZWTZUY0I2SSIsInRva2VuX3R5cGUiOiJhY2Nlc3MiLCJpYXQiOjE3OTY2Mzc4ODYsImV4cCI6MTc5NzA2OTg4Nn0.KLvi2xxKcbgQFm93rTUhqdAAPdbtSJB5pOEPFtxitDc
+",
+    "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiMTMiLCJzZXNzaW9uX2lkIjoiOXJaVFp6WXhhS0p6Wk10WnJMRndIWGV0U2ktMHdqRzVtQThZWTZUY0I2SSIsInRva2VuX3R5cGUiOiJyZWZyZXNoIiwiaWF0IjoxNzk2NjM3ODg2LCJleHAiOjE3OTcyNDI2ODZ9.p3hCwLG9Ganc2eP3huLeBgZd58qyfMD4-F-uPkMFwX8",
+
+
+
+
