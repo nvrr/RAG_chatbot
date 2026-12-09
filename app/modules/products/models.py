@@ -181,7 +181,30 @@ class Product(TimestampMixin,Base):
     default=False,
     server_default=text("false"),
     nullable=False,
-)
+    )
+
+    name_normalized: Mapped[str] = mapped_column(
+    String(200),
+    nullable=False,
+        )
+
+    brand_normalized: Mapped[str] = mapped_column(
+    String(100),
+    nullable=False,
+    default="",
+    server_default="",
+        )
+
+
+    __table_args__ = (
+    UniqueConstraint(
+        "name_normalized",
+        "brand_normalized",
+        name="uq_products_name_brand_normalized",
+    ),
+    )
+
+
 
 
     
@@ -319,8 +342,6 @@ class ProductAttribute(TimestampMixin,Base):
         name="uq_product_attribute_name",
     ),
     )
-
-
 
 
 

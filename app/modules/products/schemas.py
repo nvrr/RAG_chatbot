@@ -146,4 +146,23 @@ class BulkProductCreateRequest(BaseModel):
         min_length=1,
         max_length=100
     )
+
+
     
+class BulkProductCreated(BaseModel):
+    row: int
+    name: str
+
+
+class BulkProductRejected(BaseModel):
+    row: int
+    name: str | None = None
+    reason: str
+
+
+class BulkProductResponse(BaseModel):
+    total: int
+    created_count: int
+    rejected_count: int
+    created: list[BulkProductCreated]
+    rejected: list[BulkProductRejected]

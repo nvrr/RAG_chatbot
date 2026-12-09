@@ -1,7 +1,7 @@
 from math import ceil
-
+from sqlalchemy.exc import IntegrityError
 from fastapi import HTTPException, Request, UploadFile, status
-from sqlalchemy import select, func, or_
+from sqlalchemy import select, func, or_, tuple_
 from sqlalchemy.orm import selectinload
 from sqlalchemy.orm import Session
 
@@ -38,8 +38,10 @@ def create_product(
         # 2. Create product
         product = Product(
             name=data.name,
-            description=data.description,
             brand=data.brand,
+            name_normalized=normalize_product_value(data.name),
+            brand_normalized=normalize_product_value(data.brand),
+            description=data.description,
             category_id=data.category_id,
             created_by_id=current_user.id,
             updated_by_id=current_user.id,
@@ -129,19 +131,32 @@ def get_products(
         limit=limit,
     )
 
+
+# normalize_product_value makes these equivalent:
+# - "Samsung Galaxy S25"
+# - " samsung galaxy s25 "
+# - "SAMSUNG GALAXY S25"
+
+def normalize_product_value(value: str | None) -> str:
+    return " ".join((value or "").casefold().split())
+
+
 def bulk_create_products(
     data: BulkProductCreateRequest,
     session: Session,
     current_user,
+    row_numbers: list[int] | None = None
 ):
+    created = []
+    rejected = []
+
     try:
-        # Step 1: Collect all category IDs
+        # Step 1: Collect category IDs
         category_ids = {
-            product.category_id
-            for product in data.products
+            item.category_id for item in data.products
         }
 
-        # Step 2: Validate all categories in one query
+        # Step 2: Fetch existing categories
         existing_categories = set(
             session.scalars(
                 select(Category.id).where(
@@ -150,65 +165,173 @@ def bulk_create_products(
             ).all()
         )
 
-        missing_categories = category_ids - existing_categories
+        # Step 3: Fetch existing product names and brands
+        # existing_products = session.execute(
+        #     select(Product.name, Product.brand)
+        # ).all()
 
-        if missing_categories:
-            raise HTTPException(
-                status_code=404,
-                detail=f"Categories not found: {sorted(missing_categories)}",
+        # existing_keys = {
+        #     (
+        #         normalize_product_value(name),
+        #         normalize_product_value(brand),
+        #     )
+        #     for name, brand in existing_products
+        # }
+
+        incoming_keys = {
+            (
+              normalize_product_value(item.name),
+              normalize_product_value(item.brand),
             )
+            for item in data.products
+        }
 
-        # Step 3: Create all products
-        products = []
-
-        for item in data.products:
-            product = Product(
-                name=item.name,
-                description=item.description,
-                brand=item.brand,
-                category_id=item.category_id,
-                created_by_id=current_user.id,
-                updated_by_id=current_user.id,
-            )
-
-            for image in item.images:
-                product.images.append(
-                    ProductImage(
-                        image_url=image.image_url,
-                        is_primary=image.is_primary,
-                    )
-                )
-
-            for variant in item.variants:
-                product.variants.append(
-                    ProductVariant(
-                        price=variant.price,
-                        color=variant.color,
-                        size=variant.size,
-                        stock=variant.stock,
-                    )
-                )
-
-            for attribute in item.attributes:
-                product.attributes.append(
-                    ProductAttribute(
-                        attribute_name=attribute.attribute_name,
-                        attribute_value=attribute.attribute_value,
-                    )
-                )
-
-            products.append(product)
-
-        # Step 4: Save everything in one transaction
-        session.add_all(products)
-        session.commit()
+        existing_keys = set(
+             session.execute(
+               select(
+                  Product.name_normalized,
+                  Product.brand_normalized,
+                ).where(
+                    tuple_(
+                        Product.name_normalized,
+                        Product.brand_normalized,
+                    ).in_(incoming_keys)
+              )
+            ).all()
+        )
 
        
-        return products
+
+
+        # Track duplicates within the current request
+        # seen_keys = set()
+
+        # Step 4: Process each product independently
+        for index, item in enumerate(data.products):
+            row = row_numbers[index] if row_numbers else index + 1
+
+            product_key = (
+                normalize_product_value(item.name),
+                normalize_product_value(item.brand),
+            )
+
+            # print("Checking product:", item.name, item.brand)
+            # print("Normalized key:", product_key)
+            # print("Already exists:", product_key in existing_keys)
+
+            # Check duplicate products
+            if product_key in existing_keys:
+                rejected.append({
+                    "row": row,
+                    "name": item.name,
+                    "reason": "Duplicate product name and brand",
+                })
+                continue
+
+            # seen_keys.add(product_key)
+
+            # Validate category
+            if item.category_id not in existing_categories:
+                rejected.append({
+                    "row": row,
+                    "name": item.name,
+                    "reason": f"Category {item.category_id} not found",
+                })
+                continue
+
+            try:
+                # Each product gets its own savepoint
+                with session.begin_nested():
+
+                    product = Product(
+                        name=item.name,
+                        brand=item.brand,
+                        name_normalized=normalize_product_value(item.name),
+                        brand_normalized=normalize_product_value(item.brand),
+                        description=item.description,
+                        category_id=item.category_id,
+                        created_by_id=current_user.id,
+                        updated_by_id=current_user.id,
+                            )
+
+                    # Add images
+                    for image in item.images:
+                        product.images.append(
+                            ProductImage(
+                                image_url=image.image_url,
+                                is_primary=image.is_primary,
+                            )
+                        )
+
+                    # Add variants
+                    for variant in item.variants:
+                        product.variants.append(
+                            ProductVariant(
+                                price=variant.price,
+                                color=variant.color,
+                                size=variant.size,
+                                stock=variant.stock,
+                            )
+                        )
+
+                    # Add attributes
+                    for attribute in item.attributes:
+                        product.attributes.append(
+                            ProductAttribute(
+                                attribute_name=attribute.attribute_name,
+                                attribute_value=attribute.attribute_value,
+                            )
+                        )
+
+                    session.add(product)
+
+                    # Execute INSERT statements
+                    session.flush()
+
+                created.append({
+                    "row": row,
+                    "name": item.name,
+                })
+
+                # Prevent duplicates later in this batch : Adds the new product to the duplicate-checking set.Prevents another product later in the same upload from creating the same name-and-brand combination.
+                existing_keys.add(product_key)
+                # print("Existing product count:", len(existing_keys))
+                # print("Incoming products:", len(data.products))
+            except IntegrityError as exc:
+                constraint_name = getattr(
+                     getattr(exc.orig, "diag", None),
+                     "constraint_name",
+                     None,
+                    )
+
+                reason = (
+                      f"Constraint violated: {constraint_name}"
+                       if constraint_name
+                       else "Database integrity error"
+                    )
+
+                rejected.append({
+                     "row": row,
+                     "name": item.name,
+                     "reason": reason,
+                 })
+
+        # Step 5: Commit all successful products
+        session.commit()
+               
+        return {
+            "total": len(data.products),
+            "created_count": len(created),
+            "rejected_count": len(rejected),
+            "created": created,
+            "rejected": rejected,
+        }
 
     except Exception:
         session.rollback()
         raise
+
+
 
 def bulk_upload_products(
     file: UploadFile,
@@ -220,24 +343,45 @@ def bulk_upload_products(
     try:
         products_data = build_products_data(workbook)
 
-        validated_products = validate_excel_products(
+        valid_products, rejected = validate_excel_products(
             products_data
         )
 
-        data = BulkProductCreateRequest(
-            products=validated_products
-        )
+        products = [item["data"] for item in valid_products]
+        row_numbers = [item["row"] for item in valid_products]
 
-        return bulk_create_products(
-            data=data,
-            session=session,
-            current_user=current_user,
-        )
+        if products:
+            data = BulkProductCreateRequest(products=products)
+
+            result = bulk_create_products(
+                data=data,
+                session=session,
+                current_user=current_user,
+                row_numbers=row_numbers,
+            )
+        else:
+            result = {
+                "total": 0,
+                "created_count": 0,
+                "rejected_count": 0,
+                "created": [],
+                "rejected": [],
+            }
+
+        result["total"] = len(products_data)
+        result["rejected"].extend(rejected)
+        result["rejected_count"] = len(result["rejected"])
+
+        return result
 
     finally:
         workbook.close()
         file.file.close()
-        
+
+
+
+
+             
 def get_product_by_id(
     product_id: int,
     session: Session,

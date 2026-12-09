@@ -2,7 +2,7 @@ from fastapi import HTTPException, UploadFile
 from openpyxl import load_workbook
 from openpyxl.utils.exceptions import InvalidFileException
 from collections import defaultdict
-
+from pydantic import ValidationError
 from app.modules.products.schemas import ProductCreateRequest
 
 def read_excel_file(file: UploadFile):
@@ -117,10 +117,26 @@ def build_products_data(workbook):
 
 
 def validate_excel_products(products_data):
-    return [
-        ProductCreateRequest.model_validate(product)
-        for product in products_data
-    ]
+    valid_products = []
+    rejected = []
+
+    for row_number, product in enumerate(products_data, start=2):
+        try:
+            validated_product = ProductCreateRequest.model_validate(product)
+
+            valid_products.append({
+                "row": row_number,
+                "data": validated_product,
+            })
+
+        except ValidationError as exc:
+            rejected.append({
+                "row": row_number,
+                "name": product.get("name"),
+                "reason": str(exc),
+            })
+
+    return valid_products, rejected
 
 
 

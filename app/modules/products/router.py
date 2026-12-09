@@ -6,6 +6,7 @@ from app.core.schemas import OffsetPaginationResponse
 from app.modules.auth.dependencies import get_current_user
 from app.modules.products.schemas import (
     BulkProductCreateRequest,
+    BulkProductResponse,
     CategoryCreateRequest,
     CategoryResponse,
     CategoryUpdateRequest,
@@ -38,7 +39,8 @@ def create_product_endpoint(
     return create_product(data, session, current_user)
 
 
-@products_router.post("/bulk")
+@products_router.post("/bulk",
+    response_model=BulkProductResponse,)
 def bulk_create_products_endpoint(
     data: BulkProductCreateRequest,
     session: Session = Depends(get_session),
@@ -73,8 +75,9 @@ def get_products_endpoint(
     )
 
 
-@products_router.post("/bulk-upload")
-def bulk_upload_products_endpoint(
+@products_router.post("/bulk-excel-file-upload",
+    response_model=BulkProductResponse,)
+def bulk_excel_file_upload_products_endpoint(
     file: UploadFile = File(...),
     session: Session = Depends(get_session),
     current_user=Depends(require_permission("products.create")),
