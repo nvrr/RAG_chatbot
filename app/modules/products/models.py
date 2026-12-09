@@ -195,13 +195,17 @@ class Product(TimestampMixin,Base):
     server_default="",
         )
 
-
     __table_args__ = (
     UniqueConstraint(
         "name_normalized",
         "brand_normalized",
         name="uq_products_name_brand_normalized",
     ),
+    )
+
+    wishlists = relationship(
+    "Wishlist",
+    back_populates="product",
     )
 
 
@@ -301,7 +305,9 @@ class ProductVariant(TimestampMixin,Base):
         name="uq_product_variant_combination",
         postgresql_nulls_not_distinct=True,
     ),
-)
+    )
+
+    cart_items = relationship("CartItem")
 
 
 

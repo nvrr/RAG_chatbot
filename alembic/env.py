@@ -16,6 +16,11 @@ from app.modules.products.models import (
     ProductVariant,
     ProductAttribute,
 )
+from app.modules.wishlist.models import Wishlist
+from app.modules.cart.models import Cart, CartItem
+
+
+
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

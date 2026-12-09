@@ -130,6 +130,7 @@ class ProductVariantResponse(BaseModel):
     color: str | None
     size: str | None
     stock: int
+    
 
 
 class ProductAttributeResponse(BaseModel):

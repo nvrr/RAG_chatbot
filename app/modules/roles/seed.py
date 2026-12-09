@@ -25,6 +25,15 @@ DEFAULT_PERMISSIONS = [
     "users.delete",
     "users.roles.update",
     "roles.permissions.update",
+    "wishlist.create",
+    "wishlist.read",
+    "wishlist.delete",
+    "cart.create",
+    "cart.read",
+    "cart.update",
+    "cart.delete"
+
+
 ]
 
 ROLE_PERMISSION_MAP = {
@@ -33,6 +42,13 @@ ROLE_PERMISSION_MAP = {
         "products.read",
         "orders.read",
         "orders.create",
+        "wishlist.create",
+            "wishlist.read",
+            "wishlist.delete",
+            "cart.create",
+                "cart.read",
+                "cart.update",
+                "cart.delete"
     ],
  
 }
