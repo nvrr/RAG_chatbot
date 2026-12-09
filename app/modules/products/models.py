@@ -1,7 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import DateTime, Integer, Numeric, String, ForeignKey,Text, func
+from sqlalchemy import Boolean, DateTime, Integer, Numeric, String, ForeignKey,Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import (
     CheckConstraint,
@@ -138,7 +138,7 @@ class Product(TimestampMixin,Base):
 
     status: Mapped[str] = mapped_column(
         String(20),
-        default="draft",
+        default="draft", #status field (draft, active, archived)
         nullable=False,
     )
 
@@ -175,6 +175,13 @@ class Product(TimestampMixin,Base):
     ForeignKey("users.id", ondelete="SET NULL"),
     nullable=True,
     )
+
+    is_deleted: Mapped[bool] = mapped_column(
+    Boolean,
+    default=False,
+    server_default=text("false"),
+    nullable=False,
+)
 
 
     

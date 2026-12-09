@@ -140,5 +140,10 @@ class ProductAttributeResponse(BaseModel):
     attribute_value: str
 
 
-
+# ===================================
+class BulkProductCreateRequest(BaseModel):
+    products: list[ProductCreateRequest] = Field(
+        min_length=1,
+        max_length=100
+    )
     
