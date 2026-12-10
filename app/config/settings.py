@@ -55,6 +55,13 @@ class Settings(BaseSettings):
 
     FRONTEND_URL: str
 
+
+
+    RAZORPAY_KEY_ID: SecretStr
+    RAZORPAY_KEY_SECRET: SecretStr
+
+    RAZORPAY_WEBHOOK_SECRET: SecretStr
+
 @lru_cache
 def get_settings() -> Settings:
     return Settings()

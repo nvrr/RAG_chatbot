@@ -43,6 +43,57 @@
 
 
 
+
+Complete process
+Phase 1: Order creation
+1. Customer chooses products from cart or clicks Buy Now.
+2. Customer proceeds to checkout.
+3. Backend validates products, variants, prices and stock.
+4. Backend creates order with pending status.
+5. Backend reserves stock for 10 minutes.
+
+Phase 2: Payment
+1. Customer selects payment method.
+2. For online payment, backend initiates payment with gateway.
+3. Gateway returns success, failed or pending.
+4. Backend handles gateway response and webhook confirmation.
+
+Phase 3: Stock and order updates
+1. Payment success → confirm order and finalize stock.
+2. Payment failed → release reserved stock.
+3. Payment pending → wait for gateway confirmation; reconcile if delayed.
+4. Expired reservation → release stock only after checking payment state.
+
+Phase 4: Order management
+1. Customer views order history.
+2. Customer views individual order details.
+3. Customer cancels eligible orders.
+4. Admin updates order status: processing, shipped, delivered.
+
+Implementation steps
+Step	What we implement
+1	Finalize Order and OrderItem models
+2	Add stock reservation fields and migration
+3	Create checkout API (cart selected items)
+4	Add Buy Now API
+5	Add reservation expiry handling
+6	Add payment initiation API
+7	Add payment webhook
+8	Handle success, failed and pending payments
+9	Add order history and order details APIs
+10	Add cancellation and stock release
+11	Add admin order management APIs
+
+Important design decisions
+- Payment and order status are separate.
+- Never trust product prices sent by the frontend.
+- Never allow stock to become negative.
+- Use database transactions for stock reservation.
+- Verify payment using the gateway, not just the frontend response.
+- Handle duplicate payment webhooks safely (idempotency).
+Let's follow these steps one at a time.
+Step 1 — Finalize Order and OrderItem models
+
 "access_token": "
 eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiMTMiLCJzZXNzaW9uX2lkIjoiOXJaVFp6WXhhS0p6Wk10WnJMRndIWGV0U2ktMHdqRzVtQThZWTZUY0I2SSIsInRva2VuX3R5cGUiOiJhY2Nlc3MiLCJpYXQiOjE3OTY2Mzc4ODYsImV4cCI6MTc5NzA2OTg4Nn0.KLvi2xxKcbgQFm93rTUhqdAAPdbtSJB5pOEPFtxitDc
 ",
@@ -53,15 +104,119 @@ eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiMTMiLCJzZXNzaW9uX2lkIjoiOXJ
 1. Now
     Wishlist
 2. Cart
+
 3. Address Management
 4. Orders
 5. Payments
 6. Reviews & Ratings
 7. Inventory Management
 
-- Add product to wishlist.
-- Get logged-in user's wishlist.
-- Remove product from wishlist.
-- Check whether a product is wishlisted.
-- Prevent duplicate wishlist entries.
-- Only allow users to manage their own wishlist.
+
+1. Fetch selected cart items
+   
+   Only fetches cart items belonging to the logged-in user.
+2. Lock cart items
+   
+   with_for_update() prevents another checkout transaction from processing the same cart rows simultaneously.
+3. Validate products
+   
+   Rejects archived, deleted or unavailable products.
+4. Reserve stock
+   
+   Checks available stock and increases reserved_stock in one database update.
+5. Calculate total
+   
+   Uses the actual variant price from the database.
+6. Create snapshots
+   
+   Copies product and variant information into OrderItem.
+7. Create order
+   
+   Sets order and payment statuses to pending, with a 10-minute reservation expiry.
+8. Clear selected cart items
+   
+   Other unselected cart items remain untouched.
+9. Commit
+   
+   Saves all changes together. If an operation fails, rollback undoes the changes
+
+
+
+   This is the order-creation and reservation part only. We haven't implemented payment or reservation expiry cleanup yet.
+
+Also, two important details for production:
+- We must ensure the expiry process checks payment state before releasing stock.
+- A payment request in progress must be protected from reservation expiry until its final result is reconciled
+
+
+==============================================
+
+ngrok
+
+2OE5xcsGfGlnWFnuou4Fj5cAkh9_42KsVX3baJEWo4Juw2a1b
+
+ http://127.0.0.1:4040 
+https://0cef-2401-4900-8f6b-dca8-152a-1f50-8375-df23.ngrok-free.app
+   -> http://localhost:80                                                                                                                        Connections                   ttl     opn     rt1     rt5     p50     p90                                                                             0       0       0.00    0.00    0.00    0.00                                                                                                                       
+
+https://0cef-2401-4900-8f6b-dca8-152a-1f50-8375-df23.ngrok-free.app/orders/razorpay-webhook
+
+============================================
+Download and install ngrok for Windows. Create a free account and get your authentication token from the ngrok dashboard.
+Step 2. Connect your account
+Open PowerShell:
+ngrok config add-authtoken YOUR_AUTH_TOKEN
+
+
+Replace YOUR_AUTH_TOKEN with your actual token.
+Step 3. Start FastAPI
+In your project terminal:
+uvicorn app.main:app --reload --port 8000
+
+
+Your API is now running locally.
+Step 4. Start ngrok
+Open another PowerShell terminal:
+ngrok http 8000
+
+
+You'll see something similar to:
+ngrok forwarding
+Online
+
+Example URL — yours will be different
+
+https://abc123.ngrok-free.app
+ Copy example URL
+Step 5. Configure Razorpay webhook
+Suppose your FastAPI router has:
+router = APIRouter(prefix="/orders")
+
+
+
+And your webhook route is:
+@router.post("/razorpay-webhook")
+
+
+
+Your complete webhook URL becomes:
+https://abc123.ngrok-free.app/orders/razorpay-webhook
+
+
+Go to Razorpay Dashboard → Account & Settings → Webhooks → Add New Webhook.
+
+Enter:
+- Webhook URL: your ngrok HTTPS URL.
+- Secret: the same RAZORPAY_WEBHOOK_SECRET from your .env.
+- Events: payment.captured, payment.failed.
+Step 6. Test
+1. Keep FastAPI running.
+2. Keep ngrok running.
+3. Make a test payment using Razorpay test credentials.
+4. Check your FastAPI terminal for the webhook request.
+5. Check the order's payment status in your database.
+Remember: The free ngrok URL can change when you restart ngrok. If it changes, update the webhook URL in Razorpay
+
+
+
+

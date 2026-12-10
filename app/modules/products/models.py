@@ -287,6 +287,13 @@ class ProductVariant(TimestampMixin,Base):
         nullable=False,
     )
 
+    reserved_stock: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=0,
+        server_default="0",
+    )
+
     # Product relationship
     product: Mapped["Product"] = relationship(
         "Product",
@@ -294,17 +301,21 @@ class ProductVariant(TimestampMixin,Base):
     )
 
     __table_args__ = (
-    CheckConstraint("price >= 0", name="ck_variant_price_nonnegative"),#Product variant price cannot be negative.
-    CheckConstraint("stock >= 0", name="ck_variant_stock_nonnegative"),
+        CheckConstraint("price >= 0", name="ck_variant_price_nonnegative"),#Product variant price cannot be negative.
+        CheckConstraint("stock >= 0", name="ck_variant_stock_nonnegative"),
+        CheckConstraint(
+            "reserved_stock >= 0 AND reserved_stock <= stock",
+            name="ck_variant_reserved_stock",
+        ),
 
-#The same product cannot have two variants with identical color and size combinations, including when color or size is NULL
-    UniqueConstraint(
-        "product_id",
-        "color",
-        "size",
-        name="uq_product_variant_combination",
-        postgresql_nulls_not_distinct=True,
-    ),
+        #The same product cannot have two variants with identical color and size combinations, including when color or size is NULL
+        UniqueConstraint(
+            "product_id",
+            "color",
+            "size",
+            name="uq_product_variant_combination",
+            postgresql_nulls_not_distinct=True,
+        ),
     )
 
     cart_items = relationship("CartItem")
