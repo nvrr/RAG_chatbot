@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Razorpay Test Checkout</title>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+
+<body>
+
+    <h2>Razorpay Test Checkout</h2>
+
+    <label>Backend URL</label>
+    <input id="apiUrl" value="http://127.0.0.1:8000">
+
+    <br><br>
+
+    <label>Access Token</label>
+    <input id="token" placeholder="Enter JWT access token" style="width: 350px;">
+
+    <br><br>
+
+    <label>Order ID</label>
+    <input id="orderId" type="number" placeholder="Enter backend order ID">
+
+    <br><br>
+
+    <button onclick="startPayment()">Create Payment & Pay</button>
+
+    <h3>Result</h3>
+    <pre id="result"></pre>
+
+    <script>
+
+        function showResult(data) {
+            document.getElementById("result").textContent =
+                typeof data === "string"
+                    ? data
+                    : JSON.stringify(data, null, 2);
+        }
+
+        async function startPayment() {
+
+            try {
+
+                const apiUrl = document.getElementById("apiUrl").value;
+                const token = document.getElementById("token").value;
+                const orderId = document.getElementById("orderId").value;
+
+                if (!token || !orderId) {
+                    throw new Error("Token and Order ID are required");
+                }
+
+                showResult("Creating Razorpay order...");
+
+                // 1. Create Razorpay order
+
+                const response = await fetch(
+                    `${apiUrl}/payments/create/${orderId}`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Authorization": `Bearer ${token}`,
+                            "Content-Type": "application/json"
+                        }
+                    }
+                );
+
+                const payment = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        payment.detail || "Unable to create payment"
+                    );
+                }
+
+                // Track whether a payment failure event occurred
+
+                let paymentFailed = false;
+                let paymentVerified = false;
+
+                // 2. Configure Checkout
+
+                const options = {
+
+                    key: payment.key_id,
+
+                    amount: Math.round(Number(payment.amount) * 100),
+
+                    currency: payment.currency,
+
+                    name: "My Store",
+
+                    description: "Order Payment",
+
+                    order_id: payment.gateway_order_id,
+
+                    // 3. Verify successful payment
+
+                    handler: async function (result) {
+
+                        try {
+
+                            showResult("Verifying payment...");
+
+                            const verifyResponse = await fetch(
+                                `${apiUrl}/payments/verify`,
+                                {
+                                    method: "POST",
+                                    headers: {
+                                        "Authorization": `Bearer ${token}`,
+                                        "Content-Type": "application/json"
+                                    },
+                                    body: JSON.stringify(result)
+                                }
+                            );
+
+                            const data = await verifyResponse.json();
+
+                            if (!verifyResponse.ok) {
+                                showResult({
+                                    message: "Payment verification failed",
+                                    detail: data.detail || data
+                                });
+                                return;
+                            }
+
+                            paymentVerified = true;
+                            showResult(data);
+
+                        } catch (error) {
+
+                            showResult({
+                                message: "Unable to verify payment",
+                                detail: error.message
+                            });
+
+                        }
+                    },
+
+                    // 4. Checkout closed
+
+                    modal: {
+                        ondismiss: function () {
+
+                            if (paymentVerified) {
+                                return;
+                            }
+
+                            if (paymentFailed) {
+                                showResult({
+                                    message: "Payment attempt failed",
+                                    detail: "Checkout closed after payment failure."
+                                });
+                            } else {
+                                showResult({
+                                    message: "Checkout closed",
+                                    detail: "No successful payment verification was completed."
+                                });
+                            }
+                        }
+                    }
+
+                };
+
+                // 5. Open Razorpay Checkout
+
+                const razorpay = new Razorpay(options);
+
+                // 6. Listen for payment failure
+
+                razorpay.on("payment.failed", function (result) {
+
+                    paymentFailed = true;
+
+                    showResult({
+                        message: "Payment failed",
+                        error: result.error
+                    });
+
+                });
+
+                razorpay.open();
+
+            } catch (error) {
+
+                showResult({
+                    message: "Unable to start payment",
+                    detail: error.message
+                });
+
+            }
+
+        }
+
+    </script>
+
+</body>
+</html>

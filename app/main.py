@@ -7,21 +7,28 @@ from contextlib import asynccontextmanager
 from app.api.router import api_router
 from app.config.database import  engine
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Application startup
     print("Starting E-commerce AI API")
+    
 
-    yield
+    try:
+        yield
+    finally:
+         # Application shutdown
+        # Add cleanup logic here if needed
+        
+        
+        engine.dispose()
+        print("E-commerce AI API stopped")
 
-    # Shutdown
-    engine.dispose()
+    
+      
 
-    print("E-commerce AI API stopped")
 
-    # Application shutdown
-    # Add cleanup logic here if needed
-
+       
 
 def create_application() -> FastAPI:
     application = FastAPI(

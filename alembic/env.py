@@ -19,7 +19,7 @@ from app.modules.products.models import (
 from app.modules.wishlist.models import Wishlist
 from app.modules.cart.models import Cart, CartItem
 from app.modules.orders.models import Order, OrderItem
-
+from app.modules.payments.models import Payment, WebhookEvent
 
 
 # this is the Alembic Config object, which provides

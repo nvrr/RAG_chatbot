@@ -318,7 +318,10 @@ class ProductVariant(TimestampMixin,Base):
         ),
     )
 
-    cart_items = relationship("CartItem")
+    cart_items = relationship(
+        "CartItem",
+        back_populates="variant"
+    )
 
 
 

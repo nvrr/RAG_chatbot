@@ -92,7 +92,10 @@ class CartItem(Base):
     back_populates="items",
     )
 
-    variant = relationship("ProductVariant")
+    variant = relationship(
+    "ProductVariant",
+    back_populates="cart_items"
+    )
 
 
     @property

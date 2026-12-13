@@ -10,6 +10,9 @@ from app.modules.products.router import products_router
 from app.modules.wishlist.router import wishlist_router
 from app.modules.cart.router import cart_router
 from app.modules.orders.router import order_router
+from app.modules.payments.router import payment_router
+
+
 
 api_router = APIRouter()
 
@@ -22,3 +25,6 @@ api_router.include_router(products_router)
 api_router.include_router(wishlist_router)
 api_router.include_router(cart_router)
 api_router.include_router(order_router)
+api_router.include_router(payment_router)
+
+
