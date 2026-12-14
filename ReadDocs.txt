@@ -1,60 +1,104 @@
 
 
 
-{
-  "name": "iPhone 17",
-  "description": "Apple smartphone",
-  "brand": "Apple",
-  "category_id": 5,
-  "images": [
-    {
-      "image_url": "https://cdn.jiostore.online/v2/jmd-asp/jdprod/wrkr/products/pictures/item/free/resize-w:540/apple/494833068/0/C7pL1CSkWg-1ZHtiM-g_-Apple-iPhone-18-Pro-Max-Black-494833068-i-1.jpg",
-      "is_primary": true
-    },
-{
-      "image_url": "https://hi-stores.ru/upload/iblock/79c/vdtxdj6vg0x0b7b0jix2xz4q7yhgv84x.jpg",
-      "is_primary": false
-    },
-{
-      "image_url": "https://img.myipadbox.com/upload/store/detail_l/MPD3913B_1.jpg",
-      "is_primary": false
-    }
-  ],
-  "variants": [
-    {
-      "price": 79999,
-      "color": "Black",
-      "size": null,
-      "stock": 10
-    }
-  ],
-  "attributes": [
-    {
-      "attribute_name": "RAM",
-      "attribute_value": "8GB"
-    }
-  ]
-}
-
-{
-  "email": "user@example.com",
-  "password": "Abcdef@1"
-}
-
-====================
-
-1. Now
-    Wishlist
-2. Cart
-
-3. Address Management
-4. Orders
-5. Payments
-6. Reviews & Ratings
-7. Inventory Management
-
-
 ==============================================
 "access_token": "
 
 eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiMTMiLCJzZXNzaW9uX2lkIjoiN0ItRlJPWnZPSWdScEd2S1g0SHB0RU9KbU1FTERuZ2pqQnRaWTJZSkN1byIsInRva2VuX3R5cGUiOiJhY2Nlc3MiLCJpYXQiOjE3OTcwNzg0MzAsImV4cCI6MTc5NzUxMDQzMH0.TfbUJ8A0dLv70efD6KR_ZxGbbaJQ4ZmWpq6cxKujSFY
+
+
+
+========================================
+
+
+
+
+
+E-commerce feature	Recommended pattern
+Product description generation  	Reflection
+Product recommendations	            ReAct + Reflection
+Order tracking	                    ReAct
+Product Q&A	                        RAG + Reflection
+Customer support	                Router + ReAct
+Complex shopping assistant	        Planning + ReAct
+Complex business workflows	        Multi-agent
+Marketing content generation	    Reflection
+
+
+Router
+
+Identify customer intent.
+
+ReAct Shopping Agent
+
+Search products and retrieve specifications.
+
+Reflection / Critic
+
+Check budget, features and requirements.
+
+Final Recommendations
+
+
+======================
+
+
+What should you learn and implement first?
+For your current RAG + e-commerce project, I'd follow this order:
+1. LangGraph fundamentals
+   
+   State, nodes, edges, conditional edges, loops and checkpointers.
+2. RAG with Reflection
+   
+   Retrieve → Generate → Critique → Revise.
+3. ReAct agent
+   
+   Give the assistant tools such as product search, order lookup and cart lookup.
+4. Router
+   
+   Route customer questions to product RAG, order tools or policy RAG.
+5. Planning and Multi-agent
+   
+   Add these only when your shopping workflows become sufficiently complex.
+My main advice: Don't try to implement every agent pattern just to showcase LangGraph. Build one useful shopping assistant that combines RAG, ReAct, routing and reflection. That will demonstrate much stronger practical understanding than five disconnected demo agents.
+
+
+=====================
+
+
+Pattern	Best use
+Reflection	Improve generated content
+Reflexion	Learn from previous failures
+ReAct	Interact with tools and APIs
+Planning	Complex multi-step tasks
+Multi-agent	Specialized collaboration
+Supervisor	Coordinate multiple agents
+Router	Select the correct workflow
+Human-in-the-loop	Approval for sensitive actions
+Self-correcting	Recover from execution errors
+Parallel	Independent tasks simultaneously
+
+
+
+
+
+
+What I would implement in your project
+Recommended learning sequence
+1. ReAct – product search and order lookup.
+2. Reflection – RAG answer verification.
+3. Reflexion – learn from failed shopping recommendations.
+4. Planning – complex shopping requests.
+5. Router – direct customer requests to the right functionality.
+6. Human-in-the-loop – approval for sensitive actions.
+7. Multi-agent / Supervisor – coordinate specialized agents.
+8. Parallel execution – gather independent product information.
+One important point: You don't need every pattern in production. Start with a reliable workflow and add patterns only when they solve a real problem.
+
+The distinction worth remembering:
+- Reflection = Improve this result.
+- Reflexion = Learn from previous mistakes.
+- ReAct = Use tools to accomplish a task.
+- Planning = Decide how to accomplish a task.
+- Multi-agent = Divide work among agents.
+

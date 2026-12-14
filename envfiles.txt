@@ -45,23 +45,16 @@ FRONTEND_URL=http://localhost:5173
 
 
 
+RAZORPAY_KEY_ID=rzp_test_***********
+RAZORPAY_KEY_SECRET=*************
+
+RAZORPAY_WEBHOOK_SECRET=https://cbf9-2401-4900-8f68-e0a3-b1be-b974-fb80-2063.ngrok-free.app/payments/webhook
 
 
 
 
 
 
-
-
-
-RBAC architecture
-
-Table	Responsibility
-users	Stores user information
-roles	Stores available roles
-user_roles	Assigns roles to users
-permissions	Stores available actions
-role_permissions	Assigns permissions to roles
 
 
 
