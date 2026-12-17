@@ -3,8 +3,8 @@ from typing import List
 from langchain_core.messages import BaseMessage, ToolMessage
 from langgraph.graph import END, MessageGraph
 
-from chains import revisor_chain, first_responder_chain
-from execute_tools import execute_tools
+from langgraph_practicals.basic_reflexion_agent.chains import revisor_chain, first_responder_chain
+from langgraph_practicals.basic_reflexion_agent.execute_tools import execute_tools
 
 graph = MessageGraph()
 MAX_ITERATIONS = 2

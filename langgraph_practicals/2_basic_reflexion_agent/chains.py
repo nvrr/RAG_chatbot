@@ -2,7 +2,7 @@ from langchain.prompts import ChatPromptTemplate, MessagesPlaceholder
 import datetime
 
 from langchain_groq import ChatGroq
-from schema import AnswerQuestion, ReviseAnswer
+from langgraph_practicals.basic_reflexion_agent.schema import AnswerQuestion, ReviseAnswer
 from langchain_core.output_parsers.openai_tools import PydanticToolsParser, JsonOutputToolsParser
 from langchain_core.messages import HumanMessage
 
