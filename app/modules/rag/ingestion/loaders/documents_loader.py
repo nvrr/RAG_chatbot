@@ -1,18 +1,7 @@
 
 import json
 from typing import List
-
-from langchain_google_genai import ChatGoogleGenerativeAI
-from unstructured.partition.pdf import partition_pdf
-from unstructured.chunking.title import chunk_by_title
-
-from langchain_core.documents import Document
-from langchain_core.messages import HumanMessage
-from langchain_groq import ChatGroq
-
-from app.config.settings import get_settings
 from pathlib import Path
-
 from unstructured.partition.pdf import partition_pdf
 from unstructured.partition.docx import partition_docx
 from unstructured.partition.pptx import partition_pptx
@@ -22,16 +11,11 @@ from unstructured.partition.md import partition_md
 from unstructured.partition.csv import partition_csv
 from unstructured.partition.text import partition_text
 
-settings = get_settings()
-LLM_MODEL = settings.LLM_MODEL
-LLM_VISION_MODEL = settings.LLM_VISION_MODEL
+from langchain_core.documents import Document
+from langchain_core.messages import HumanMessage
+from app.modules.rag.engine.llm import get_llm, get_vision_llm
+from app.modules.rag.ingestion.chunkenizers import create_chunks_by_title
 
-llm = ChatGroq(model=LLM_MODEL, temperature=0)
-
-vision_llm = ChatGroq(
-    model=LLM_VISION_MODEL,
-    temperature=0
-)
 
 
 def load_document(file_path: str):
@@ -63,7 +47,7 @@ def load_document(file_path: str):
             f"Unsupported file format: {extension}"
         )
 
-    print(f"📄 Loading {path.name}")
+    print(f" Loading {path.name}")
 
     # PDF-specific configuration
     if extension == ".pdf":
@@ -77,42 +61,27 @@ def load_document(file_path: str):
     else:
         elements = loader(filename=str(path))
 
-    print(f"✅ Extracted {len(elements)} elements")
+    print(f" Extracted {len(elements)} elements")
 
     return elements
 
 
 
-def partition_document(file_path: str):
-    """Extract elements from PDF using unstructured"""
-    print(f"📄 Partitioning document: {file_path}")
+# def partition_document(file_path: str):
+#     """Extract elements from PDF using unstructured"""
+#     print(f" Partitioning document: {file_path}")
     
-    elements = partition_pdf(
-        filename=file_path,  # Path to your PDF file
-        strategy="hi_res", # Use the most accurate (but slower) processing method of extraction
-        infer_table_structure=True, # Keep tables as structured HTML, not jumbled text
-        extract_image_block_types=["Image"], # Grab images found in the PDF
-        extract_image_block_to_payload=True # Store images as base64 data you can actually use
-    )
+#     elements = partition_pdf(
+#         filename=file_path,  # Path to your PDF file
+#         strategy="hi_res", # Use the most accurate (but slower) processing method of extraction
+#         infer_table_structure=True, # Keep tables as structured HTML, not jumbled text
+#         extract_image_block_types=["Image"], # Grab images found in the PDF
+#         extract_image_block_to_payload=True # Store images as base64 data you can actually use
+#     )
     
-    print(f"✅ Extracted {len(elements)} elements")
-    return elements
+#     print(f" Extracted {len(elements)} elements")
+#     return elements
 
-
-
-def create_chunks_by_title(elements):
-    """Create intelligent chunks using title-based strategy"""
-    print("🔨 Creating smart chunks...")
-    
-    chunks = chunk_by_title(
-        elements, # The parsed PDF elements from previous step
-        max_characters=3000, # Hard limit - never exceed 3000 characters per chunk
-        new_after_n_chars=2400, # Try to start a new chunk after 2400 characters
-        combine_text_under_n_chars=500 # Merge tiny chunks under 500 chars with neighbors
-    )
-    
-    print(f"✅ Created {len(chunks)} chunks")
-    return chunks
 
 def separate_content_types(chunk):
     """Analyze what types of content are in a chunk"""
@@ -148,11 +117,7 @@ def create_ai_enhanced_summary(text: str, tables: List[str], images: List[str]) 
     
     try:
         # Initialize LLM (needs vision model for images)
-        # llm = ChatOpenAI(model="gpt-4o", temperature=0)
-        selected_llm = vision_llm if images else llm
-        
-
-
+        selected_llm = get_vision_llm() if images else get_llm()
         
         # Build the text prompt
         prompt_text = f"""You are creating a searchable description for document content retrieval.
@@ -169,9 +134,9 @@ def create_ai_enhanced_summary(text: str, tables: List[str], images: List[str]) 
             for i, table in enumerate(tables):
                 prompt_text += f"Table {i+1}:\n{table}\n\n"
         
-                prompt_text += """
-                YOUR TASK:
-                Generate a comprehensive, searchable description that covers:
+        prompt_text += """
+            YOUR TASK:
+            Generate a comprehensive, searchable description that covers:
 
                 1. Key facts, numbers, and data points from text and tables
                 2. Main topics and concepts discussed  
@@ -244,11 +209,24 @@ def summarise_chunks(chunks):
         else:
             print(f"     → Using raw text (no tables/images)")
             enhanced_content = content_data['text']
+
+
+        # Collect page numbers from original elements
+        pages = set()
+
+        if hasattr(chunk.metadata, "orig_elements"):
+            for element in chunk.metadata.orig_elements:
+                page_number = getattr(element.metadata, "page_number", None)
+
+                if page_number is not None:
+                    pages.add(page_number)
+
         
         # Create LangChain Document with rich metadata
         doc = Document(
             page_content=enhanced_content,
             metadata={
+                "pages": sorted(pages) if pages else [],
                 "original_content": json.dumps({
                     "raw_text": content_data['text'],
                     "tables_html": content_data['tables'],
@@ -264,11 +242,11 @@ def summarise_chunks(chunks):
 
 
 
-def load_pdf(file_path: str) -> list[Document]:
+def load_documents(file_path: str) -> list[Document]:
     
     """Run the complete RAG ingestion pipeline"""
 
-    print("🚀 Starting RAG Ingestion Pipeline")
+    print(" Starting RAG Ingestion Pipeline")
     print("=" * 50)
     
     # Step 1: Partition

@@ -1,9 +1,7 @@
 
 import logging
-import os
 from functools import lru_cache
 
-from dotenv import load_dotenv
 from langchain_cohere import CohereRerank
 from langchain_core.documents import Document
 
@@ -13,16 +11,12 @@ from app.config.settings import get_settings
 
 logger = logging.getLogger(__name__)
 
-load_dotenv()
-
 settings = get_settings()
-
-CO_API_KEY = settings.CO_API_KEY.get_secret_value()
 
 @lru_cache(maxsize=1)
 def get_reranker() -> CohereRerank:
 
-    api_key = CO_API_KEY
+    api_key = settings.CO_API_KEY.get_secret_value()
    
 
     if not api_key:
@@ -31,7 +25,7 @@ def get_reranker() -> CohereRerank:
     return CohereRerank(
         cohere_api_key=api_key,
         model="rerank-english-v3.0",
-        top_n=10
+        top_n=6
     )
 
 

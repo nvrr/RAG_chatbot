@@ -20,7 +20,7 @@ from app.modules.wishlist.models import Wishlist
 from app.modules.cart.models import Cart, CartItem
 from app.modules.orders.models import Order, OrderItem
 from app.modules.payments.models import Payment, WebhookEvent
-
+from app.modules.conversations.models import ChatThread
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -73,8 +73,15 @@ def run_migrations_offline() -> None:
 def include_object(object, name, type_, reflected, compare_to):
 
     protected_tables = {
-        "langchain_pg_collection",
-        "langchain_pg_embedding",
+    # PGVector tables
+    "langchain_pg_collection",
+    "langchain_pg_embedding",
+
+    # LangGraph checkpointer tables
+    "checkpoints",
+    "checkpoint_blobs",
+    "checkpoint_writes",
+    "checkpoint_migrations",
     }
 
     if type_ == "table" and name in protected_tables:

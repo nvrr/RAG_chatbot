@@ -21,3 +21,7 @@ def get_embeddings():
     }
 )
 
+
+def warmup_embeddings():
+    embeddings = get_embeddings()
+    embeddings.embed_query("Initialize embedding model")

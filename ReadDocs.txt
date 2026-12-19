@@ -4,15 +4,35 @@
 ==============================================
 "access_token": "
 
-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiMTMiLCJzZXNzaW9uX2lkIjoiN0ItRlJPWnZPSWdScEd2S1g0SHB0RU9KbU1FTERuZ2pqQnRaWTJZSkN1byIsInRva2VuX3R5cGUiOiJhY2Nlc3MiLCJpYXQiOjE3OTcwNzg0MzAsImV4cCI6MTc5NzUxMDQzMH0.TfbUJ8A0dLv70efD6KR_ZxGbbaJQ4ZmWpq6cxKujSFY
-
-
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiMTMiLCJzZXNzaW9uX2lkIjoiQ1NYNXQzT1dwbmh1ZFpDTUFHRlhBbXkyTm1pNVBldnZwOFRxR3Y2Sk1PZyIsInRva2VuX3R5cGUiOiJhY2Nlc3MiLCJpYXQiOjE3OTc1MjczODcsImV4cCI6MTc5Nzk1OTM4N30.uTsRu23BH__96D1dW_wFqjuAUstZ_wVsd_sSXbzUEwU
 
 ========================================
 
 
+Order	Feature	Purpose
+1	AI Product ----Search	Search and filter products using natural language
+2	Product Q&A	---Answer questions about a specific product
+3	AI Tools	------Allow the assistant to execute backend actions
+4	Cart Assistant-----	Add, remove, and update cart items through chat
+5	Order Assistant----	Check order status and provide order information
+6	Final backend testing	----Test security, validation, errors, and integration
 
 
+Next feature: AI Product Search
+Example user questions:
+- "Show me iPhones under ₹50,000."
+- "Find blue shirts in size L."
+- "Show me laptops with 16GB RAM."
+- "Find smartphones with good cameras."
+How it will work:
+1. User sends a natural-language query.
+2. Groq LLM identifies the search criteria.
+3. Pydantic validates the extracted filters.
+4. FastAPI service builds a SQLAlchemy query.
+5. Database returns matching active products.
+6. API returns products with variants, prices, images, and availability.
+One important design decision: use SQL for actual product filters, prices, and stock rather than relying only on vector search. Product information can change, so the database should remain the source of truth.
+====================================
 
 E-commerce feature	Recommended pattern
 Product description generation  	Reflection

@@ -1,19 +1,11 @@
 
-from fastapi import APIRouter, Depends, status, HTTPException
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-
 from app.config.database import get_session
 
-from app.modules.rag.schemas import ChatRequest, RAGResponse
-
-from app.modules.rag.engine.pipeline import generate_answer
-
-from app.modules.rag.engine.exceptions import (
-    LLMServiceError,
-    RetrievalError,
-    AnswerGenerationError,
-    RAGError,
-)
+from app.modules.rag.schemas import RAGChatRequest, RAGChatResponse
+from app.modules.rag.service import chat_with_rag
+from app.modules.auth.dependencies import get_current_user
 
 rag_router = APIRouter(
     prefix="/rag",
@@ -22,32 +14,16 @@ rag_router = APIRouter(
 )
 
 
-@rag_router.post("/chat",status_code=status.HTTP_201_CREATED, response_model=RAGResponse)
-def chat(request: ChatRequest,session: Session = Depends(get_session)):
+@rag_router.post("/chat", response_model=RAGChatResponse)
+def rag_chat(
+    data: RAGChatRequest,
+    session: Session = Depends(get_session),
+    current_user=Depends(get_current_user),
+):
+    return chat_with_rag(
+        data=data,
+        session=session,
+        current_user=current_user,
+    )
 
-    try:
-        return generate_answer(request.question)
 
-    except RetrievalError:
-        raise HTTPException(
-            status_code=503,
-            detail="Document retrieval service is unavailable."
-        )
-
-    except LLMServiceError:
-        raise HTTPException(
-            status_code=503,
-            detail="AI service is temporarily unavailable."
-        )
-
-    except AnswerGenerationError:
-        raise HTTPException(
-            status_code=503,
-            detail="Unable to generate an answer right now."
-        )
-
-    except RAGError:
-        raise HTTPException(
-            status_code=500,
-            detail="An error occurred in the RAG pipeline."
-        )

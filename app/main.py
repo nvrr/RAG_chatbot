@@ -3,25 +3,34 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 
-
 from app.api.router import api_router
 from app.config.database import  engine
-
+from app.config.checkpointer import checkpointer_pool, checkpointer
+from app.modules.rag.ingestion.embeddings import warmup_embeddings
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Application startup
     print("Starting E-commerce AI API")
     
-
     try:
+        # Open PostgreSQL connection pool
+        checkpointer_pool.open(wait=True)
+
+        # Create LangGraph checkpoint tables (if not already created)
+        checkpointer.setup()
+
+        warmup_embeddings()
+
         yield
+
     finally:
          # Application shutdown
         # Add cleanup logic here if needed
         
-        
+        checkpointer_pool.close()
         engine.dispose()
+
         print("E-commerce AI API stopped")
 
     

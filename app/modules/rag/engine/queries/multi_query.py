@@ -4,20 +4,20 @@ from typing import List
 
 from app.modules.rag.engine.llm import get_llm
 from app.modules.rag.engine.exceptions import LLMServiceError
-from app.modules.rag.engine.queries.models import QueryVariations
+from app.modules.rag.models import QueryVariations
 from app.modules.rag.prompts.query_prompts import multi_query_prompt
 
 logger = logging.getLogger(__name__)
 
 
-llm = get_llm()
-
-
-start = time.perf_counter()
-
 def generate_multi_query_variations(original_query: str) -> List[str]:
     """Generate up to three alternative retrieval queries."""
+
+    start = time.perf_counter()
+
     try:
+        llm = get_llm()
+
         print("Creating structured LLM output...", flush=True)
         structured_llm = llm.with_structured_output(QueryVariations)
 

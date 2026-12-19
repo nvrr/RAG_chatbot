@@ -1,4 +1,5 @@
 
+from functools import lru_cache
 import logging
 from collections import defaultdict
 from typing import List
@@ -16,25 +17,31 @@ KEYWORD_WEIGHT = 0.3
 
 RRF_CONSTANT = 60
 
-vectorstore =   get_vectorstore()
 # --------------------------------
 # 1. Configure retrievers
 # --------------------------------
 
-vector_retriever = vectorstore.as_retriever(
-    search_type="mmr",
-    search_kwargs={
-        "k": 3,
-        "fetch_k": 5,
-        "lambda_mult": 0.5
-    }
-)
+@lru_cache(maxsize=1)
+def get_vector_retriever():
+    vectorstore = get_vectorstore()
 
-keyword_retriever = PostgresFullTextRetriever(
-    engine=engine,
-    collection_name=COLLECTION_NAME,
-    k=3
-)
+    return vectorstore.as_retriever(
+        search_type="mmr",
+        search_kwargs={
+            "k": 3,
+            "fetch_k": 5,
+            "lambda_mult": 0.5
+        }
+    )
+
+
+@lru_cache(maxsize=1)
+def get_keyword_retriever():
+    return PostgresFullTextRetriever(
+        engine=engine,
+        collection_name=COLLECTION_NAME,
+        k=3
+    )
 
 
 # --------------------------------
@@ -43,9 +50,12 @@ keyword_retriever = PostgresFullTextRetriever(
 
 def retrieve_documents(question: str):
     try:
-        vector_documents = vector_retriever.invoke(question)
-        keyword_documents = keyword_retriever.invoke(question)
+        vector_documents = get_vector_retriever().invoke(question)
+        
+        for document in vector_documents:
+            document.metadata["chunk_id"] = str(document.id)
 
+        keyword_documents = get_keyword_retriever().invoke(question)
         logger.info(
             "Hybrid retrieval: vector=%d, keyword=%d",
             len(vector_documents),
@@ -115,19 +125,20 @@ def reciprocal_rank_fusion(
 
         for position, document in enumerate(chunks, 1):
 
-            content = document.page_content
+            # content = document.page_content
+            chunk_id = document.metadata["chunk_id"]
 
-            if content not in unique_chunks:
-                unique_chunks[content] = document
+            if chunk_id not in unique_chunks:
+                unique_chunks[chunk_id] = document
 
             score = weight / (rrf_constant + position)
 
-            rrf_scores[content] += score
+            rrf_scores[chunk_id] += score
 
     sorted_chunks = sorted(
         [
-            (unique_chunks[content], score)
-            for content, score in rrf_scores.items()
+            (unique_chunks[chunk_id], score)
+            for chunk_id, score in rrf_scores.items()
         ],
         key=lambda item: item[1],
         reverse=True
